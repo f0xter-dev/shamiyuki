@@ -33,7 +33,7 @@ if exist build-win rmdir /s /q build-win
   --standalone ^
   --windows-icon-from-ico=assets/icon.ico ^
   --assume-yes-for-downloads ^
-  --windows-console-mode=force ^
+  --windows-console-mode=disable ^
   --output-dir=build-win ^
   --output-filename=ShamiYuki.exe ^
   --product-name="ShamiYuki" --file-description="ShamiYuki" ^

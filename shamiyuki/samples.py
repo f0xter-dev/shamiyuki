@@ -104,12 +104,19 @@ def all_samples(inst: Instrument) -> list[dict]:
     seed_defaults()
     by_id = {s["id"]: s["midi"] for s in slots(inst)}
     out = []
-    for path in sorted(SAMPLES_DIR.glob("*.wav")):
+    seen = set()
+    # Ряд ⇧O (C5–F5) звучит на тех же нотах, что и струна U, а ⇧U/⇧I тоже совпадают
+    # с соседями. На одну ноту оставляем одну запись — без Shift (их пишут напрямую).
+    # Порядок задаём сами: на Windows сортировка путей не различает регистр, и раньше
+    # shift_O.wav вставал перед U.wav и подменял его (U звучал с шумом записи ⇧O).
+    paths = sorted(SAMPLES_DIR.glob("*.wav"), key=lambda p: (p.stem.startswith("shift_"), p.stem))
+    for path in paths:
         midi = by_id.get(path.stem)
         if midi is None:
             midi = parse_note(path.stem)  # файл вида C#4.wav
-        if midi is None:
+        if midi is None or midi in seen:
             continue
+        seen.add(midi)
         out.append(
             {
                 "midi": midi,

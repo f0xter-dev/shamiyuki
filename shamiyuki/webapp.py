@@ -25,6 +25,7 @@ import webview.dom
 from shamiyuki import audio_notes, config, samples, scores
 from shamiyuki.tuner import Tuner
 from shamiyuki import updater
+from shamiyuki.shortcut import ensure_start_menu
 from shamiyuki import __version__
 from shamiyuki.config import bundle_dir
 from shamiyuki.simplify import simplify, whole_melody
@@ -615,6 +616,7 @@ def _hide_own_titlebar(window):
 
 
 def run():
+    ensure_start_menu()  # Windows: сам появляется в меню «Пуск» после первого запуска
     # Звук в окне без ожидания клика: иначе Chromium глушит WebAudio до первого «жеста».
     flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
     os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (

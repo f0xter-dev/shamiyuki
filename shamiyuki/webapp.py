@@ -615,7 +615,54 @@ def _hide_own_titlebar(window):
     )
 
 
+def _fit_to_screen(width, height):
+    """Windows: не открывать окно больше рабочей области экрана.
+
+    При масштабе экрана 125–150% окно 1220×820 «логических» пикселей бывает выше
+    экрана, и низ интерфейса (гриф, строка состояния) уезжает за его край.
+    """
+    if not WINDOWS:
+        return width, height
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        user32 = ctypes.windll.user32
+        area = wintypes.RECT()
+        user32.SystemParametersInfoW(0x30, 0, ctypes.byref(area), 0)  # SPI_GETWORKAREA, без панели задач
+        try:
+            scale = user32.GetDpiForSystem() / 96  # 1.25 при 125% и т.д.
+        except AttributeError:
+            scale = 1
+        free_w = (area.right - area.left) / scale
+        free_h = (area.bottom - area.top) / scale
+        return int(min(width, free_w * 0.95)), int(min(height, free_h * 0.92))
+    except Exception:
+        return width, height
+
+
+def _unblock_downloaded_files():
+    """Снять с файлов программы метку «скачано из интернета» (Mark of the Web).
+
+    Windows вешает её на всё, что распаковано из скачанного zip, а .NET отказывается
+    грузить такие DLL — и окно не открывается: «Failed to resolve
+    Python.Runtime.Loader.Initialize». Метка хранится в скрытом потоке файла
+    «имя:Zone.Identifier» (только на дисках NTFS); удаляем его у своих DLL/PYD/EXE.
+    Делать это нужно до webview.start(): там pywebview и подгружает .NET.
+    """
+    if not (WINDOWS and updater.is_frozen()):
+        return
+    base = Path(sys.argv[0]).resolve().parent
+    for path in base.rglob("*"):
+        if path.suffix.lower() in (".dll", ".pyd", ".exe"):
+            try:
+                os.remove(f"{path}:Zone.Identifier")
+            except OSError:
+                pass  # метки нет — и хорошо
+
+
 def run():
+    _unblock_downloaded_files()
     ensure_start_menu()  # Windows: сам появляется в меню «Пуск» после первого запуска
     # Звук в окне без ожидания клика: иначе Chromium глушит WebAudio до первого «жеста».
     flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
@@ -623,13 +670,19 @@ def run():
         flags + " --autoplay-policy=no-user-gesture-required"
     ).strip()
     api = Api()
+    win_w, win_h = _fit_to_screen(1220, 820)
+    # Экран меньше окна (часто при масштабе 125–150%): сразу открываем развёрнутым.
+    # Интерфейс подстраивается под ширину, а pywebview на Windows с масштабом иногда
+    # раздувает окно сильнее, чем мы попросили, — развёрнутое окно всегда ровно по экрану.
+    start_maximized = WINDOWS and (win_w < 1220 or win_h < 820)
     window = webview.create_window(
         "ShamiYuki",
         url=str(ui_path()),
         js_api=api,
-        width=1220,
-        height=820,
-        min_size=(860, 620),
+        width=win_w,
+        height=win_h,
+        min_size=(min(860, win_w), min(620, win_h)),
+        maximized=start_maximized,
         # Linux: своя рамка в стиле приложения. Windows: системная — у безрамочного окна
         # WinForms нет ни прилипания к краям, ни изменения размера мышкой.
         frameless=not WINDOWS,

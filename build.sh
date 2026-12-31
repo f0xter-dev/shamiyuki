@@ -11,6 +11,7 @@ EXTRA=""
 if [ -d shamiyuki/default_samples ]; then EXTRA="--add-data shamiyuki/default_samples:shamiyuki/default_samples"; fi
 .venv/bin/pyinstaller --onedir --windowed --name shamiyuki --noconfirm --clean \
   --add-data "shamiyuki/ui:shamiyuki/ui" \
+  --hidden-import _cffi_backend --collect-all miniaudio \
   $EXTRA main.py
 
 # Архив для релиза на GitHub: его скачивает автообновление у пользователей Linux.

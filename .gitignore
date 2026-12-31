@@ -1,0 +1,26 @@
+# окружение и кеши Python
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+
+# сборка PyInstaller
+build/
+dist/
+*.spec
+
+# музыку и записи не публикуем: у песен и звуков игры есть авторы
+*.mid
+*.midi
+*.mp3
+*.wav
+*.flac
+*.ogg
+samples/
+
+# сборка для Windows
+.venv-win/
+build-win/
+
+# копия проекта до переименования
+_backup_before_rename.tar.gz

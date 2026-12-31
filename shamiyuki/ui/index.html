@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShamiYuki</title>
+<style>
+:root{
+  --paper:#f3eee3;--card:#faf7f0;--ink:#1f1c18;--ink2:#3a352e;--mute:#7a7165;--line:rgba(31,28,24,.14);--line2:rgba(31,28,24,.28);
+  --shu:#c63c22;--shu2:#a92f18;--ai:#2c4a7a;--matsu:#3d6b4f;
+  --serif:"Noto Serif CJK JP","Noto Serif JP","Noto Serif","Georgia",serif;
+  --sans:"Noto Sans","Inter","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono","DejaVu Sans Mono","Consolas",monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;color:var(--ink);font:14px/1.5 var(--sans);overflow:hidden;user-select:none}
+body{background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--shu);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body.nofx *{transition:none!important;animation:none!important}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{transform:scale(1.35);opacity:.3}to{transform:scale(1);opacity:1}}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:rgba(31,28,24,.18);border-radius:5px}
+.app{height:100%;display:grid;grid-template-rows:32px auto auto minmax(0,1fr) auto 26px}
+.serif{font-family:var(--serif)}
+[hidden]{display:none!important}
+.btn{height:34px;padding:0 14px;border-radius:6px;border:1.5px solid var(--ink);background:var(--card);font-weight:600}
+.btn:hover{background:#fff}
+.btn.red{background:var(--shu);border-color:var(--shu);color:#fff}
+.btn.red:hover{background:var(--shu2)}
+.btn.sm{height:28px;padding:0 10px;font-size:12.5px;border-width:1px}
+select,.num{height:34px;border-radius:6px;border:1px solid var(--line2);background:var(--card);padding:0 8px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:var(--card)}
+.seg button{height:32px;padding:0 12px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:var(--card)}
+.stepper button{width:30px;height:32px;border:0;background:none}
+.stepper button:hover{background:rgba(31,28,24,.06)}
+.stepper .num{border:0;border-radius:0;width:50px;text-align:center;height:32px}
+.k-cap{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;font:600 11.5px/18px var(--mono);text-align:center;background:var(--card)}
+.lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.tbar{display:flex;align-items:center;justify-content:space-between;padding-left:14px;border-bottom:1px solid var(--line)}
+.tbar .t{font-size:12px;color:var(--mute)}
+.wbtn{display:flex;height:100%}
+.wbtn button{width:44px;border:0;background:none;color:var(--mute)}
+.wbtn button:hover{background:rgba(31,28,24,.07);color:var(--ink)}
+.wbtn button.x:hover{background:var(--shu);color:#fff}
+</style>
+<div class="tbar pywebview-drag-region">
+  <div class="t pywebview-drag-region">ShamiYuki</div>
+  <div class="wbtn"><button id="wMin" data-i18n-aria="win.min">─</button><button id="wMax" data-i18n-aria="win.max">☐</button><button id="wClose" class="x" data-i18n-aria="win.close">✕</button></div>
+</div>
+
+<style>
+.head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 28px 10px}
+.brand{display:flex;align-items:center;gap:18px}
+.hanko{width:54px;height:54px;border-radius:7px;background:var(--shu);color:#fff;display:grid;place-items:center;transform:rotate(-4deg);box-shadow:inset 0 0 0 3px var(--shu),inset 0 0 0 4.5px rgba(255,255,255,.75);font:700 17px/1.05 var(--serif);text-align:center;writing-mode:vertical-rl;letter-spacing:.05em}
+.brand h1{margin:0;font:600 30px/1 var(--serif);letter-spacing:.04em}
+.brand h1 span{font-weight:400;color:var(--mute);font-size:18px;margin-left:10px;letter-spacing:.02em}
+.brand svg{display:block;margin-top:4px}
+.song{display:flex;align-items:center;gap:10px}
+.song .nm{max-width:300px;text-align:right}
+.song .nm b{display:block;font:600 16px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song .nm small{color:var(--mute);font-size:12px}
+.mine{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:340px;max-height:min(460px,70vh);overflow:auto;padding:6px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);box-shadow:0 10px 30px rgba(31,28,24,.18);animation:fadeUp .15s ease-out}
+.menu .mi{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border:0;border-radius:5px;background:none;text-align:left;color:var(--ink)}
+.menu .mi:hover,.menu .mi:focus-visible{background:rgba(31,28,24,.07)}
+.menu .mi b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu .mi .tag{flex:none;font:600 10.5px var(--mono);padding:1px 5px;border-radius:3px;border:1px solid var(--line2);color:var(--mute)}
+.menu .mi .tag.audio{border-color:var(--ai);color:var(--ai)}
+.menu .mi .tag.midi{border-color:var(--matsu);color:var(--matsu)}
+.menu .mi.cur b::after{content:" ●";color:var(--shu);font-size:10px}
+.menu .mi.gone b{color:var(--mute);text-decoration:line-through}
+.menu .row{display:flex;align-items:center}
+.menu .x{flex:none;width:26px;height:26px;border:0;border-radius:5px;background:none;color:var(--mute);font-size:15px}
+.menu .x:hover{background:rgba(31,28,24,.07);color:var(--shu)}
+.menu .note{padding:8px;color:var(--mute);font-size:12px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:5px 2px}
+.menu.at{position:fixed;right:auto;top:auto;width:auto;min-width:250px;max-width:360px}
+.menu .mi kbd{flex:none;font:500 11px var(--mono);color:var(--mute)}
+.menu .mi.danger b{color:var(--shu)}
+#dropzone{position:fixed;inset:10px;z-index:50;display:grid;place-items:center;border:3px dashed var(--shu);border-radius:14px;background:rgba(243,238,227,.86);font:600 22px var(--serif);color:var(--ink);pointer-events:none}
+</style>
+<header class="head">
+  <div class="brand">
+    <div class="kbox" aria-hidden="true">道場</div>
+    <div class="ttl">
+      <h1>SHAMIYUKI</h1>
+      <div class="sub"><span class="jp" aria-hidden="true">三味線の稽古</span><span data-i18n="head.subtitle"></span></div>
+    </div>
+  </div>
+  <div class="song">
+    <div class="nm"><b id="songName">—</b><small id="songSub"></small></div>
+    <div class="mine">
+      <button class="btn sm" id="mine" aria-haspopup="menu" aria-expanded="false"><span data-i18n="head.mine"></span> ▾</button>
+      <div class="menu" id="mineMenu" role="menu" hidden></div>
+    </div>
+    <button class="btn red" id="open" data-i18n="head.open"></button>
+  </div>
+</header>
+
+<style>
+.tabs{display:flex;gap:4px;padding:0 28px;border-bottom:1.5px solid var(--ink)}
+.tab{position:relative;display:flex;align-items:baseline;gap:8px;padding:10px 16px 9px;border:0;background:none;color:var(--mute);border-radius:8px 8px 0 0}
+.tab .kj{font:600 18px var(--serif);color:var(--ink2)}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 1.5px var(--ink);clip-path:inset(0 0 -2px 0)}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;background:var(--card)}
+.tab[aria-selected=true] .kj{color:var(--shu)}
+</style>
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-tab="train" aria-selected="true"><span class="kj">稽古</span><span data-i18n="tab.train"></span></button>
+  <button class="tab" role="tab" data-tab="sheet" aria-selected="false"><span class="kj">譜</span><span data-i18n="tab.sheet"></span></button>
+  <button class="tab" role="tab" data-tab="free" aria-selected="false"><span class="kj">自由</span><span data-i18n="tab.free"></span></button>
+  <button class="tab" role="tab" data-tab="sound" aria-selected="false"><span class="kj">音</span><span data-i18n="tab.sound"></span></button>
+  <button class="tab" role="tab" data-tab="set" aria-selected="false"><span class="kj">設</span><span data-i18n="tab.set"></span></button>
+</nav>
+
+<style>
+.views{position:relative;min-height:0;background:var(--card);border-bottom:1px solid var(--line)}
+.view{position:absolute;inset:0;overflow:auto;padding:18px 28px;display:none}
+.view.on{display:block;animation:fadeUp .22s ease-out}
+.bar-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spacer{flex:1}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{min-width:78px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+.stat b{display:block;font:600 19px/1.1 var(--serif)}
+.stat small{font-size:11px;color:var(--mute)}
+.lane-wrap{position:relative;margin-top:14px;border:1.5px solid var(--ink);border-radius:8px;background:var(--paper);height:230px;overflow:hidden}
+#lane{display:block;width:100%;height:100%}
+.callout{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.callout b{display:block;font:700 64px/1 var(--serif);color:var(--shu);animation:cd .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes cd{from{transform:scale(1.9);opacity:0}to{transform:scale(1);opacity:1}}
+.callout span{color:var(--mute)}
+.nowline{display:flex;align-items:baseline;gap:18px;margin-top:12px;min-height:44px}
+.nowline .cur{font:700 36px/1 var(--mono)}
+.nowline .nxt{font:500 16px var(--mono);color:var(--mute)}
+.judge{margin-left:auto;font:600 22px var(--serif);min-width:150px;text-align:right;transform-origin:right center}
+.judge.pop{animation:pop .22s ease-out}
+.stat.bump b{animation:pop .25s ease-out}
+.stat.big b{color:var(--shu)}
+.judge.p{color:var(--matsu)}.judge.g{color:var(--ai)}.judge.m{color:var(--shu)}
+.result{display:none;position:absolute;inset:0;background:rgba(243,238,227,.94);align-items:center;justify-content:center;gap:34px}
+.result.on{display:flex;animation:fadeIn .25s}
+.result.on .grade{animation:stamp .5s cubic-bezier(.2,1.5,.4,1) both}
+.result.on .grade::after{content:"";position:absolute;inset:-8px;border-radius:14px;border:3px solid var(--shu);opacity:0;animation:inkring .7s .3s ease-out}
+.result.on > div:last-child{animation:fadeUp .4s .35s both}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-18deg);opacity:0}55%{transform:scale(.9) rotate(-3deg);opacity:1}100%{transform:scale(1) rotate(-5deg)}}
+@keyframes inkring{from{opacity:.7;transform:scale(.92) rotate(-5deg)}to{opacity:0;transform:scale(1.45) rotate(-5deg)}}
+.grade{position:relative;width:120px;height:120px;border-radius:10px;background:var(--shu);color:#fff;display:grid;place-items:center;font:700 66px/1 var(--serif);transform:rotate(-5deg);box-shadow:inset 0 0 0 4px var(--shu),inset 0 0 0 6px rgba(255,255,255,.75)}
+.result h3{margin:0 0 6px;font:600 26px var(--serif)}
+.result p{margin:2px 0;color:var(--ink2)}
+.hint{color:var(--mute);font-size:12.5px;margin:10px 0 0}
+</style>
+<main class="views">
+  <section class="view on" id="v-train" role="tabpanel">
+    <div class="bar-row">
+      <span class="seg"><button id="mWait" aria-pressed="true" data-i18n="train.learn"></button><button id="mTime" aria-pressed="false" data-i18n="train.timed"></button></span>
+      <select id="tSpeed" data-i18n-aria="train.speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select>
+      <label class="bar-row" style="gap:6px;color:var(--mute);font-size:13px"><input type="checkbox" id="guide"> <span data-i18n="train.guide"></span></label>
+      <button class="btn red" id="tStart"></button>
+      <span class="spacer"></span>
+      <div class="stats">
+        <div class="stat"><b id="sAcc">—</b><small data-i18n="stat.acc"></small></div>
+        <div class="stat"><b id="sCombo">0</b><small data-i18n="stat.combo"></small></div>
+        <div class="stat"><b id="sP">0</b><small data-i18n="stat.p"></small></div>
+        <div class="stat"><b id="sG">0</b><small data-i18n="stat.g"></small></div>
+        <div class="stat"><b id="sM">0</b><small data-i18n="stat.m"></small></div>
+        <div class="stat"><b id="sBest">—</b><small data-i18n="stat.best"></small></div>
+      </div>
+    </div>
+    <div class="lane-wrap">
+      <canvas id="lane"></canvas>
+      <div class="callout" id="callout"></div>
+      <div class="result" id="result">
+        <div class="grade" id="rGrade">優</div>
+        <div><h3 id="rTitle"></h3><p id="rAcc"></p><p id="rCounts"></p><p id="rBest"></p>
+          <div class="bar-row" style="margin-top:12px"><button class="btn red" id="rAgain" data-i18n="res.again"></button><button class="btn" id="rClose" data-i18n="res.close"></button></div></div>
+      </div>
+    </div>
+    <div class="nowline" aria-live="polite"><span class="cur" id="tCur"></span><span class="nxt" id="tNxt"></span><span class="judge" id="judge"></span></div>
+    <p class="hint" data-i18n-html="train.hint"></p>
+  </section>
+
+<style>
+.bars{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:14px}
+.bar{border:1px solid var(--line);border-radius:6px;padding:7px 9px 9px;background:var(--paper);animation:fadeUp .3s ease-out both;animation-delay:var(--d,0s)}
+.bar .n{font:11px var(--mono);color:var(--mute);margin-bottom:5px}
+.bar .r{display:flex;flex-wrap:wrap;gap:5px}
+.ch{display:inline-flex;border:1.5px solid var(--c);border-radius:4px;overflow:hidden;background:var(--card);padding:0;font:700 14px/1 var(--mono)}
+.ch span{padding:5px 6px}
+.ch .f{color:var(--c)}
+.ch .p{background:var(--c);color:#fff}
+.ch .s{background:var(--ink);color:var(--paper);font-size:12px}
+.ch.sub{border-style:dashed}
+.ch.on{outline:3px solid var(--c);outline-offset:2px;animation:pop .2s ease-out}
+.ch.start{box-shadow:0 0 0 2px var(--card),0 0 0 4.5px var(--shu)}
+.from{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.from.set{color:var(--shu);font-weight:600}
+.btn:disabled{opacity:.4;cursor:default;background:var(--card)}
+.chord{display:inline-flex;gap:2px;padding:2px;border-radius:5px;background:rgba(31,28,24,.07)}
+.compact .ch{font-size:12px}.compact .ch span{padding:3px 5px}.compact .bars{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.info{color:var(--mute);font-size:13px}
+.apanel{margin-top:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 12px 10px}
+.apanel .bar-row{gap:8px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 18px;margin:8px 0 6px}
+.ap{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px;font-size:12.5px;color:var(--ink2);cursor:help}
+.ap > select,.ap > input{grid-column:1/-1;width:100%}
+.ap select,.ap .num{height:28px}
+.ap .num{text-align:left}
+.ap input[type=range]{accent-color:var(--shu);cursor:pointer}
+.ap output{font:600 11.5px var(--mono);color:var(--mute)}
+.astate{font-size:12.5px;color:var(--mute)}
+.afine > summary{cursor:pointer;font-size:12.5px;color:var(--ink2);margin-top:8px;width:max-content}
+#aCompare[aria-pressed="true"]{border-color:var(--shu);color:var(--shu)}
+.info b{color:var(--ink)}.info .bad{color:var(--shu)}
+</style>
+  <section class="view" id="v-sheet" role="tabpanel">
+    <div class="bar-row">
+      <select id="track" data-i18n-aria="sheet.track"></select>
+      <span class="seg"><button id="mMel" aria-pressed="true" data-i18n="sheet.melody"></button><button id="mCh" aria-pressed="false" data-i18n="sheet.chords"></button></span>
+      <select id="simple" data-i18n-aria="sheet.simple" data-i18n-title="sheet.simpleTip"><option value="0" data-i18n="simple.0"></option><option value="1" data-i18n="simple.1"></option><option value="2" data-i18n="simple.2"></option></select>
+      <span class="lbl" data-i18n="sheet.transpose"></span>
+      <span class="stepper"><button id="trDown" data-i18n-aria="sheet.lower">−</button><input class="num" id="tr" type="number" value="0" data-i18n-aria="sheet.transpose"><button id="trUp" data-i18n-aria="sheet.higher">+</button></span>
+      <button class="btn sm" id="auto" data-i18n="sheet.auto"></button>
+      <span class="seg"><button id="shOn" aria-pressed="true" data-i18n="sheet.shiftOn"></button><button id="shOff" aria-pressed="false" data-i18n="sheet.shiftOff"></button></span>
+      <span class="spacer"></span>
+      <button class="btn" id="listen"></button>
+      <span class="from" id="from"></span>
+      <button class="btn sm" id="fromReset" disabled data-i18n-title="sheet.fromResetTitle" data-i18n="sheet.fromReset"></button>
+      <button class="btn sm" id="copy" data-i18n="sheet.copy"></button>
+    </div>
+    <div class="apanel" id="audioRow" hidden>
+      <div class="bar-row">
+        <span class="lbl" data-i18n="audio.title"></span>
+        <span class="astate" id="aState"></span>
+        <span class="spacer"></span>
+        <button class="btn sm" id="aMore" data-i18n="audio.more" data-i18n-title="audio.moreTip"></button>
+        <button class="btn sm" id="aLess" data-i18n="audio.less" data-i18n-title="audio.lessTip"></button>
+        <button class="btn sm" id="aCompare" aria-pressed="false" data-i18n="audio.compare" data-i18n-title="audio.compareTip"></button>
+        <button class="btn sm red" id="aSave" data-i18n="audio.save" data-i18n-title="audio.saveTip"></button>
+      </div>
+      <details class="afine" id="aFine"><summary data-i18n="audio.fine"></summary>
+      <div class="bar-row" style="margin-top:8px">
+        <label class="bar-row" style="gap:6px;font-size:13px;cursor:help" data-i18n-title="audio.gameTip"><input type="checkbox" id="aGame"> <b data-i18n="audio.game"></b></label>
+        <span class="spacer"></span>
+        <button class="btn sm red" id="aRe" data-i18n="audio.re"></button><button class="btn sm" id="aReset" data-i18n="audio.reset" data-i18n-title="audio.resetTip"></button>
+      </div>
+      <div class="agrid">
+        <label class="ap" data-i18n-title="audio.loTip"><span data-i18n="audio.lo"></span><span></span>
+          <select id="aLo"><option value="48" data-i18n="audio.lo48"></option><option value="52">E3</option><option value="55">G3</option>
+            <option value="57">A3</option><option value="60" data-i18n="audio.lo60"></option><option value="64">E4</option><option value="67" data-i18n="audio.lo67"></option></select></label>
+        <label class="ap" data-i18n-title="audio.hiTip"><span data-i18n="audio.hi"></span><span></span>
+          <select id="aHi"><option value="72">C5</option><option value="79">G5</option><option value="84">C6</option><option value="88">E6</option><option value="96">C7</option></select></label>
+        <label class="ap" data-i18n-title="audio.sensTip"><span data-i18n="audio.sens"></span><output id="aSensV"></output>
+          <input type="range" id="aSens" min="0" max="1" step=".05"></label>
+        <label class="ap" data-i18n-title="audio.minTip"><span data-i18n="audio.min"></span><output id="aMinV"></output>
+          <input type="range" id="aMin" min="30" max="150" step="5"></label>
+        <label class="ap" data-i18n-title="audio.splitTip"><span data-i18n="audio.split"></span><output id="aSplitV"></output>
+          <input type="range" id="aSplit" min="0" max="1" step=".05"></label>
+        <label class="ap" data-i18n-title="audio.smoothTip"><span data-i18n="audio.smooth"></span><output id="aSmoothV"></output>
+          <input type="range" id="aSmooth" min=".25" max="3" step=".25"></label>
+        <label class="ap" data-i18n-title="audio.bpmTip"><span data-i18n="audio.bpm"></span><output id="aBpmV"></output>
+          <input class="num" id="aBpm" type="number" min="40" max="240" step="1" data-i18n-placeholder="audio.bpmPh"></label>
+        <label class="ap" data-i18n-title="audio.origTip"><span data-i18n="audio.orig"></span><output id="aOrigV"></output>
+          <input type="range" id="aOrig" min="0" max="1" step=".05"></label>
+      </div>
+      <small class="info" data-i18n="audio.hint"></small>
+      </details>
+    </div>
+    <p class="info" id="info"></p>
+    <div id="sheetBox"><div class="bars" id="bars"></div></div>
+  </section>
+
+<style>
+.freebox{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;align-items:start}
+.bignote{font:700 84px/1 var(--mono);margin:6px 0 4px;transform-origin:left center}
+.bignote.pop{animation:pop .2s ease-out}
+.bignote small{font:400 22px var(--serif);color:var(--mute);margin-left:16px}
+.hist{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;min-height:36px}
+.keys-ref{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--paper);font-size:13px}
+.keys-ref p{margin:4px 0}
+</style>
+  <section class="view" id="v-free" role="tabpanel">
+    <div class="freebox">
+      <div>
+        <div class="lbl" data-i18n="free.last"></div>
+        <div class="bignote" id="fNote">—<small></small></div>
+        <div class="lbl" style="margin-top:16px" data-i18n="free.hist"></div>
+        <div class="hist" id="fHist"></div>
+        <div class="bar-row" style="margin-top:12px"><button class="btn sm" id="fClear" data-i18n="free.clear"></button></div>
+      </div>
+      <div class="keys-ref">
+        <p><b data-i18n="free.how"></b></p>
+        <p data-i18n-html="free.p1"></p>
+        <p data-i18n-html="free.p2"></p>
+        <p data-i18n-html="free.p3"></p>
+        <p class="info" data-i18n-html="free.p4"></p>
+      </div>
+    </div>
+  </section>
+
+<style>
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px;margin:8px 0 18px}
+.slot{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:6px;padding:8px 10px;background:var(--paper)}
+.slot .t{display:flex;justify-content:space-between;align-items:baseline}
+.slot .t b{font:700 16px var(--mono)}
+.slot .t small{color:var(--mute);font-family:var(--mono)}
+.slot .st{font-size:12px;color:var(--mute);margin:2px 0 6px;min-height:18px}
+.slot .st.ok{color:var(--matsu)}.slot .st.rec{color:var(--shu);font-weight:700}
+.slot .bar-row{gap:5px}
+.steps{margin:0 0 14px;padding-left:20px;color:var(--ink2)}
+.steps li{margin:3px 0}
+</style>
+  <section class="view" id="v-sound" role="tabpanel">
+    <div class="bar-row"><h3 class="serif" style="margin:0;font-size:20px" data-i18n="sound.title"></h3><span class="spacer"></span><span class="info" id="sCount"></span><button class="btn sm" id="sFolder" data-i18n="sound.folder"></button><button class="btn sm" id="sReload" data-i18n="sound.reload"></button></div>
+    <ol class="steps">
+      <li data-i18n="sound.step1"></li>
+      <li data-i18n-html="sound.step2"></li>
+      <li data-i18n="sound.step3"></li>
+    </ol>
+    <div class="lbl" data-i18n="sound.noShift"></div><div class="slots" id="slots0"></div>
+    <div class="lbl" data-i18n="sound.shift"></div><div class="slots" id="slots1"></div>
+    <p class="info" data-i18n-html="sound.files"></p>
+  </section>
+
+<style>
+.setgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.opt{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.opt b{font-weight:600}
+.opt small{grid-column:1;color:var(--mute);font-size:12px}
+.sw{grid-row:1/span 2;grid-column:2;position:relative;width:40px;height:22px;border-radius:11px;border:1.5px solid var(--ink);background:var(--card)}
+.sw::after{content:"";position:absolute;top:2.5px;left:3px;width:13px;height:13px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.sw[aria-checked=true]{background:var(--shu);border-color:var(--shu)}
+.sw[aria-checked=true]::after{transform:translateX(17px);background:#fff}
+.opt input[type=range]{grid-row:1/span 2;grid-column:2;width:140px;accent-color:var(--shu)}
+.tune{display:grid;grid-template-columns:42px repeat(6,minmax(0,1fr));gap:6px;align-items:center;margin-top:8px}
+.tune span{font-size:11px;color:var(--mute);text-align:center}
+.tuner{margin-top:12px;padding:14px 16px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);text-align:center}
+.tn-note{font:600 44px/1 var(--serif)}
+.tn-meter{position:relative;height:14px;margin:12px auto 6px;max-width:320px;border-bottom:1px solid var(--line2)}
+.tn-meter i{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--matsu)}
+.tn-meter b{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--shu);border-radius:2px;left:50%;transition:left .12s}
+.tn-sub{font-size:12px;color:var(--mute)}
+.tn-ask{margin-top:10px;font-size:14px}
+.tn-ask .k-cap{font-size:15px}
+.tune input.cur{outline:2.5px solid var(--shu);outline-offset:1px}
+.tune input.got{background:color-mix(in srgb,var(--matsu) 14%,var(--paper))}
+.tune input{height:32px;border-radius:6px;border:1px solid var(--line2);background:var(--paper);text-align:center;font-family:var(--mono)}
+</style>
+  <section class="view" id="v-set" role="tabpanel">
+    <div class="setgrid">
+      <div>
+        <div class="opt"><b data-i18n="set.top"></b><button class="sw" role="switch" id="oTop" data-i18n-aria="set.top"></button><small data-i18n="set.topHint"></small></div>
+        <div class="opt"><b data-i18n="set.compact"></b><button class="sw" role="switch" id="oCompact" data-i18n-aria="set.compact"></button><small data-i18n="set.compactHint"></small></div>
+        <div class="opt"><b data-i18n="set.vol"></b><input type="range" id="oVol" min="0" max="1" step=".05" data-i18n-aria="set.vol"><small data-i18n="set.volHint"></small></div>
+        <div class="opt"><b data-i18n="set.fx"></b><button class="sw" role="switch" id="oFx" data-i18n-aria="set.fx"></button><small data-i18n="set.fxHint"></small></div>
+        <div class="opt"><b data-i18n="set.snow"></b><button class="sw" role="switch" id="oSnow" data-i18n-aria="set.snow"></button><small data-i18n="set.snowHint"></small></div>
+        <div class="opt"><b data-i18n="set.strict"></b><button class="sw" role="switch" id="oStrict" data-i18n-aria="set.strict"></button><small data-i18n="set.strictHint"></small></div>
+        <div class="opt"><b data-i18n="set.lang"></b><span class="seg" style="grid-row:1/span 2;grid-column:2" role="group" data-i18n-aria="set.lang"><button id="lRu" aria-pressed="false">RU</button><button id="lEn" aria-pressed="false">EN</button></span><small data-i18n="set.langHint"></small></div>
+        <div class="opt"><b data-i18n="set.updates"></b><button class="sw" role="switch" id="oUpd" data-i18n-aria="set.updates"></button><small><span id="updVer"></span> · <a href="#" id="updNow" data-i18n="set.updNow"></a></small></div>
+      </div>
+      <div>
+        <div class="lbl" data-i18n="set.tuning"></div>
+        <div class="tune" id="tune"></div>
+        <div class="bar-row" style="margin-top:10px"><button class="btn sm" id="tSave" data-i18n="set.tSave"></button><button class="btn sm" id="tReset" data-i18n="set.tReset"></button><button class="btn sm red" id="tAuto" data-i18n="tuner.auto"></button><button class="btn sm" id="tLive" data-i18n="tuner.live"></button></div>
+        <div class="tuner" id="tunerBox" hidden>
+          <div class="tn-note" id="tnNote">—</div>
+          <div class="tn-meter" aria-hidden="true"><i></i><b id="tnNeedle"></b></div>
+          <div class="tn-sub" id="tnSub"></div>
+          <div class="tn-ask" id="tnAsk"></div>
+          <div class="bar-row" style="margin-top:8px"><button class="btn sm" id="tnBack" data-i18n="tuner.back"></button><button class="btn sm" id="tnSkip" data-i18n="tuner.skip"></button><button class="btn sm" id="tnStop" data-i18n="tuner.stop"></button></div>
+        </div>
+        <div class="lbl" style="margin-top:18px" data-i18n="set.keys"></div>
+        <div class="tune" id="keysEd"></div>
+        <div class="bar-row" style="margin-top:10px"><button class="btn sm" id="kSave" data-i18n="set.kSave"></button><button class="btn sm" id="kReset" data-i18n="set.kReset"></button></div>
+        <p class="info" data-i18n="set.keysHint"></p>
+        <p class="info" data-i18n="set.where"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<style>
+.neck{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;padding:10px 20px 12px 28px}
+.neck .side{font-size:12px;color:var(--mute);line-height:1.35;width:120px}
+.nk{display:grid;gap:6px}
+.nrow{display:grid;grid-template-columns:34px repeat(6,minmax(0,1fr));gap:6px;align-items:center;position:relative}
+.nrow::before{content:"";position:absolute;left:40px;right:0;top:50%;height:2px;background:var(--c);opacity:.35}
+.nrow.vib::before{animation:vib .32s ease-out}
+@keyframes vib{0%{transform:translateY(0) scaleY(1);opacity:.9}15%{transform:translateY(-2px) scaleY(1.8)}35%{transform:translateY(1.6px) scaleY(1.5)}55%{transform:translateY(-1px)}75%{transform:translateY(.5px)}100%{transform:none;opacity:.35}}
+.key{position:relative;height:30px;border:1px solid var(--line2);border-radius:5px;background:var(--card);display:flex;align-items:center;justify-content:center;gap:6px;font:700 13px var(--mono);transition:transform .06s,background .06s}
+.key small{font:400 10.5px var(--sans);color:var(--mute)}
+.key.pl{background:var(--c);border-color:var(--c);color:#fff;cursor:pointer}
+.key.pl small{color:#fff;opacity:.8}
+.key.held{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.key.held small{color:var(--paper)}
+.key.hit{transform:scale(1.12);box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--c)}
+.key.want{box-shadow:inset 0 0 0 2px var(--c)}
+.key.ring::after{content:"";position:absolute;inset:-2px;border-radius:7px;border:2px solid var(--c);pointer-events:none;animation:ring .4s ease-out forwards}
+@keyframes ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.35,1.6)}}
+.shiftk{width:92px;height:40px;border:1.5px solid var(--ink);border-radius:6px;display:grid;place-items:center;font:700 13px var(--mono);background:var(--card)}
+.shiftk.held{background:var(--ink);color:var(--paper)}
+.shiftk.want{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--shu)}
+</style>
+<section class="neck" data-i18n-aria="neck.aria">
+  <div class="side"><div class="lbl" style="margin-bottom:4px"><span data-i18n="neck.title"></span> 弦</div><span data-i18n="neck.hint"></span></div>
+  <div class="nk" id="neck"></div>
+  <div class="shiftk" id="kShift">Shift</div>
+</section>
+
+<style>
+.updbar{position:fixed;right:22px;bottom:46px;z-index:60;width:330px;padding:14px 16px;display:grid;gap:6px;background:var(--card);border:1.5px solid var(--ink);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.updbar[hidden]{display:none}
+.updbar b{font-size:15px}
+.updbar span{font-size:12.5px;color:var(--mute)}
+.sbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 28px;font-size:11.5px;color:var(--mute);border-top:1px solid var(--line)}
+.sbar .l,.sbar .r{display:flex;gap:16px;align-items:center}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--matsu);margin-right:6px}
+.dot.off{background:var(--shu)}
+#toast{position:fixed;left:50%;bottom:40px;transform:translate(-50%,10px);z-index:30;padding:10px 16px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:13px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:70vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<div id="dropzone" hidden></div>
+<div class="menu at" id="noteMenu" role="menu" hidden></div>
+<footer class="sbar">
+  <div class="l"><span><span class="dot" id="sndDot"></span><span id="sndTxt"></span></span></div>
+  <div class="r"><span data-i18n="foot.space"></span><span data-i18n="foot.esc"></span><span data-i18n="foot.open"></span><span id="verFoot"></span></div>
+</footer>
+</div>
+<div id="toast" role="status"></div>
+<div class="updbar" id="updBar" role="status" hidden>
+  <b id="updTitle"></b><span id="updSub"></span>
+  <div class="bar-row"><button class="btn sm red" id="updGo"></button><button class="btn sm" id="updNotes" data-i18n="upd.notes"></button><button class="btn sm" id="updLater" data-i18n="upd.later"></button></div>
+</div>
+
+<style id="akayuki">
+@font-face{font-family:"Josefin Sans";src:url("fonts/JosefinSans.ttf") format("truetype");font-weight:100 700;font-style:normal;font-display:swap}
+/* ===== Look of the Akayuki main menu: misty white fading into cold blue-grey, thin wide-spaced capitals,
+   kanji in a thin frame, hairlines and small red dots. Overrides the base styles above. ===== */
+:root{
+  --paper:#f6f7f9;--card:#fbfbfc;--ink:#1b1d22;--ink2:#2c2f36;--mute:#6c717c;--line:rgba(27,29,34,.12);--line2:rgba(27,29,34,.26);
+  --shu:#c4202b;--shu2:#a2161f;--ai:#34507e;--matsu:#3f6b55;
+  --disp:"Josefin Sans","Jost","Century Gothic","Futura","Segoe UI Light","Segoe UI","Noto Sans",sans-serif;
+}
+body{background:
+  radial-gradient(55% 40% at 82% 4%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 360' preserveAspectRatio='none'%3E%3Cpath d='M0 360 L0 250 L120 205 L230 150 L300 120 L360 135 L470 60 L540 20 L620 70 L700 110 L790 90 L880 140 L1000 120 L1000 360Z' fill='%2394a1ba' fill-opacity='.30'/%3E%3Cpath d='M0 360 L0 300 L160 270 L300 230 L420 250 L560 190 L680 230 L820 205 L1000 240 L1000 360Z' fill='%23a7b2c7' fill-opacity='.35'/%3E%3C/svg%3E") right 0 top 40px / min(1000px,82vw) 300px no-repeat,
+  linear-gradient(100deg,#f6f5f3 0%,#f2f2f2 30%,#e1e5ec 52%,#c6cdda 76%,#b2bbcc 100%);
+  background-attachment:fixed}
+.tbar{border-bottom:0}
+.tbar .t{letter-spacing:.18em;text-transform:uppercase;font:400 11px var(--disp);color:var(--mute)}
+.wbtn button:hover{background:rgba(255,255,255,.5)}
+/* header */
+.head{padding:14px 32px 12px}
+.brand{gap:16px;align-items:center}
+.kbox{flex:none;padding:5px 9px;border:1.5px solid var(--ink);font:500 26px/1.1 var(--serif);letter-spacing:.04em;background:rgba(255,255,255,.35)}
+.ttl h1{margin:0;font:300 30px/1 var(--disp);letter-spacing:.34em;color:var(--ink);white-space:nowrap}
+.ttl .sub{display:flex;align-items:baseline;gap:14px;margin-top:7px;font:400 11.5px var(--disp);letter-spacing:.26em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.ttl .sub .jp{font:400 13.5px var(--serif);letter-spacing:.12em;text-transform:none;color:#7b808a}
+.song .nm b{font:400 16px var(--disp);letter-spacing:.08em}
+.song .nm small{letter-spacing:.06em}
+/* buttons and controls: flat, thin, sharp */
+.btn{border:1px solid var(--ink);border-radius:2px;background:rgba(255,255,255,.55);font:500 12.5px var(--disp);letter-spacing:.14em;text-transform:uppercase;padding:0 16px}
+.btn:hover{background:#fff}
+.btn.red{background:var(--shu);border-color:var(--shu)}
+.btn.sm{letter-spacing:.1em}
+select,.num,.seg,.stepper,.k-cap{border-radius:2px}
+.seg{background:rgba(255,255,255,.6)}
+.seg button{font-family:var(--disp);letter-spacing:.08em}
+.lbl{font-family:var(--disp);letter-spacing:.22em}
+/* tabs: spaced capitals, active one gets the red dot */
+.tabs{gap:6px;padding:0 32px;border-bottom:1px solid var(--line2)}
+.tab{align-items:center;gap:9px;padding:9px 14px 10px;border-radius:0;font:400 13.5px var(--disp);letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.tab .kj{font:400 14px var(--serif);letter-spacing:0;color:#8a8f99}
+.tab[aria-selected=true]{background:none;box-shadow:none;clip-path:none;color:var(--ink)}
+.tab[aria-selected=true]::after{left:14px;right:14px;bottom:-1px;height:1.5px;background:var(--ink)}
+.tab[aria-selected=true] .kj{color:var(--ink2)}
+.tab[aria-selected=true] span:last-child::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-radius:50%;background:var(--shu);vertical-align:.18em}
+/* the big panel: frosted glass over the mist */
+.views{background:rgba(255,255,255,.4);backdrop-filter:blur(10px) saturate(1.05);border-bottom:1px solid var(--line)}
+.stat,.bar,.apanel,.keys-ref,.slot{border-radius:3px;background:rgba(255,255,255,.62)}
+.stat b{font:300 22px/1.1 var(--disp);letter-spacing:.04em}
+.stat small{font-family:var(--disp);letter-spacing:.1em;text-transform:uppercase;font-size:10px}
+.lane-wrap{border:1px solid var(--line2);border-radius:3px;background:rgba(250,251,252,.85)}
+.judge,.result h3,.bignote small{font-family:var(--disp);font-weight:300;letter-spacing:.12em}
+.result{background:rgba(246,247,249,.94)}
+.grade{border-radius:3px}
+.opt b{font:500 13.5px var(--disp);letter-spacing:.12em;text-transform:uppercase}
+.sw{border-width:1px}
+.key,.shiftk{border-radius:3px}
+.menu{border:1px solid var(--line2);border-radius:3px;box-shadow:0 14px 36px rgba(40,50,70,.18)}
+.sbar{font-family:var(--disp);letter-spacing:.08em;background:rgba(255,255,255,.35)}
+#dropzone{background:rgba(246,247,249,.88);border-radius:4px;font:300 22px var(--disp);letter-spacing:.2em;text-transform:uppercase}
+#toast{border-radius:2px;letter-spacing:.04em}
+.view h2,.view h3{font-family:var(--disp);font-weight:400;letter-spacing:.16em;text-transform:uppercase}
+</style>
+<canvas id="snow" aria-hidden="true"></canvas>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const COL = ['--shu', '--ai', '--matsu'];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COUNT_IN = 3, WIN_P = .10, WIN_G = .20;
+
+/* ================= I18N: interface languages ================= */
+const kc = (...ks) => ks.map(k => `<span class="k-cap">${k}</span>`).join('');
+const kcs = (...ks) => ks.map(k => kc(k)).join(' ');
+const I18N = {
+  ru: {
+    'win.min': 'Свернуть', 'win.max': 'Развернуть', 'win.close': 'Закрыть',
+    'head.subtitle': 'тренажёр сямисэна для Akayuki', 'head.open': 'Открыть MIDI / MP3',
+    'set.updates': 'Проверять обновления', 'set.updNow': 'проверить сейчас', 'set.ver': 'версия {v}',
+    'upd.title': 'Вышла версия {v}', 'upd.sub': 'У тебя {cur}. Записи, строй и рекорды сохранятся.', 'upd.go': 'Обновить', 'upd.download': 'Скачать',
+    'upd.git': 'git pull', 'upd.notes': 'Что нового', 'upd.later': 'Позже', 'upd.loading': 'Скачиваю… {p}%', 'upd.restart': 'Перезапустить',
+    'upd.ready': 'Готово — перезапусти программу, чтобы закончить.', 'upd.none': 'У тебя последняя версия ({v}).', 'upd.offline': 'Не получилось проверить обновления — нет интернета?',
+    'upd.manualSub': 'Это запуск из исходников — скачай новую версию со страницы релиза.', 'upd.gitSub': 'Это запуск из исходников с git — можно обновиться командой git pull.',
+    'upd.gitDone': 'Обновлено. Перезапусти программу.', 'err.update_git_failed': 'git pull не сработал: {detail}', 'err.update_no_git': 'Не нашёл git.',
+    'err.update_manual': 'Автообновление работает только в собранной программе.', 'err.update_not_ready': 'Обновление ещё не скачано.',
+    'head.mine': 'Мои песни', 'mine.empty': 'Пока пусто — открой песню, и она появится здесь.', 'mine.demo': 'Пример: Jingle Bells',
+    'mine.drop': 'Файл песни можно просто перетащить в окно.', 'mine.midi': 'MIDI', 'mine.audio': 'аудио',
+    'mine.missing': 'Файл не найден — убрал из списка.', 'mine.forget': 'Убрать из списка', 'mine.opening': 'Открываю «{name}»…',
+    'audio.save': 'Сохранить как MIDI',
+    'audio.saveTip': 'Сохраняет ноты такими, как сейчас в листике. Потом песня откроется сразу, без разбора, и ею можно поделиться.',
+    'toast.midiSaved': 'Сохранено: {file}. Теперь песня откроется сразу — она в «Моих песнях».',
+    'drop.here': 'Отпусти — открою песню', 'drop.busy': 'Открываю…',
+    'err.file_missing': 'Файл не найден: {file}', 'err.file_type': 'Это не песня: {file}. Подходят MIDI, MP3, WAV, FLAC и OGG.',
+    'err.midi_save': 'Не удалось сохранить MIDI: {detail}', 'err.nothing_to_save': 'Пока нечего сохранять.',
+    'tab.train': 'Тренировка', 'tab.sheet': 'Листик', 'tab.free': 'Свободная игра', 'tab.sound': 'Звуки', 'tab.set': 'Настройки',
+
+    'train.learn': 'Разучивание', 'train.timed': 'На время', 'train.speed': 'Скорость', 'train.guide': 'подыгрывать мелодию',
+    'train.start': 'Начать', 'train.stop': 'Стоп',
+    'train.first': 'первая: ', 'train.fromBar': 'с такта {n}: ', 'train.next': 'дальше: ', 'train.last': 'последняя',
+    'train.switch': 'переключайся на клавиши',
+    'train.hint': `Играй теми же клавишами, что в игре: зажми позицию {f0} / {f1} / {f2} и дёрни струну {pl}, ${kc('Shift')} — октава выше. «Разучивание» ждёт правильную ноту, «На время» — как ритм-игра. Пробел — старт, Esc — стоп.`,
+    'stat.acc': 'точность', 'stat.combo': 'серия', 'stat.p': 'точно', 'stat.g': 'хорошо', 'stat.m': 'мимо', 'stat.best': 'рекорд',
+    'judge.p': 'точно', 'judge.g': 'хорошо', 'judge.m': 'мимо', 'judge.wrong': 'не та нота', 'judge.early': 'рано',
+    'lane.learn': 'РАЗУЧИВАНИЕ — играй выделенную ноту', 'lane.timed': 'НА ВРЕМЯ — попади, когда нота дойдёт до красной линии',
+    'grade.優': 'Превосходно', 'grade.良': 'Хорошо', 'grade.可': 'Сдано', 'grade.未': 'Ещё потренируйся',
+    'res.title': 'Итог', 'res.again': 'Ещё раз', 'res.close': 'Закрыть',
+    'res.acc': 'Точность {pct}% · лучшая серия {combo}', 'res.counts': 'точно {p} · хорошо {g} · мимо {m}',
+    'res.fromBar': 'С такта {n} — в рекорды не идёт', 'res.record': 'Новый рекорд!', 'res.best': 'Рекорд: {pct}% ({grade})',
+
+    'sheet.track': 'Трек', 'sheet.melody': 'Мелодия', 'sheet.chords': 'Аккорды', 'sheet.transpose': 'сдвиг',
+    'sheet.lower': 'Ниже', 'sheet.higher': 'Выше', 'sheet.auto': 'Подобрать сам', 'sheet.shiftOn': 'Shift можно', 'sheet.shiftOff': 'Без Shift',
+    'sheet.listen': '▶ Слушать', 'sheet.listenStop': '■ Стоп', 'sheet.fromStart': 'с начала', 'sheet.fromBar': 'с такта {n}',
+    'sheet.fromReset': '⟲ с начала', 'sheet.fromResetTitle': 'Сбросить точку старта', 'sheet.copy': 'Копировать',
+    'sheet.bar': 'Такт {n}', 'sheet.sub': '{n} {n:нота|ноты|нот} · сдвиг {tr}',
+    'info.exact': 'Точно <b>{n}</b> из {total} {total:ноты|нот|нот}', 'info.subs': ' · <span class="bad">заменено {n}</span> (пунктир)',
+    'info.shifts': ' · с Shift {n}', 'info.noShift': ' · Shift не нужен',
+    'info.tail': '. Наведи на ноту — увидишь подсказку, кликни — услышишь и начнёшь с неё, правая кнопка — убрать лишнюю.',
+    'info.edits': ' · <span class="bad">убрано {n}</span>',
+    'cut.one': 'Убрать эту ноту', 'cut.chord': 'Убрать этот аккорд', 'cut.pitch': 'Убрать все «{key}» в песне',
+    'cut.undo': 'Вернуть последнее убранное', 'cut.reset': 'Вернуть все убранные ({n})',
+    'toast.cut': 'Убрано. Ctrl+Z — вернуть', 'toast.uncut': 'Вернул', 'toast.uncutAll': 'Все ноты вернулись', 'err.edit_bad': 'Не получилось убрать ноту.',
+    'tip.sub': 'нужна {want}, её нет — играем {got}',
+    'track.melody': 'Мелодия', 'track.n': 'Трек {n}', 'track.ch': '{name} (канал {n})', 'track.notes': '{n} {n:нота|ноты|нот}',
+    'track.audio': 'Мелодия из аудио', 'track.whole': 'Мелодия из всей песни',
+    'sheet.simple': 'Сложность', 'sheet.simpleTip': 'Проще — без быстрых украшений, не больше ноты на полдоли. Совсем просто — примерно нота на удар: основа мелодии.',
+    'simple.0': 'Как в оригинале', 'simple.1': 'Проще', 'simple.2': 'Совсем просто',
+    'audio.title': 'из аудио', 'audio.re': 'Пересчитать', 'audio.reset': 'Вернуть авто', 'audio.working': 'Пересчитываю…',
+    'audio.resetTip': 'Забыть настройки этой песни — программа снова подберёт их сама.',
+    'audio.auto': 'настроено автоматически', 'audio.autoGame': 'настроено автоматически · запись из игры', 'audio.mine': 'твои настройки для этой песни',
+    'audio.more': 'Нот слишком мало', 'audio.moreTip': 'Пропущены ноты — быстрые, тихие или повторы. Программа станет ловить больше. Можно нажимать несколько раз.',
+    'audio.less': 'Много лишних нот', 'audio.lessTip': 'Есть ноты, которых в песне нет: мусор, дребезг, дробление. Программа станет строже. Можно нажимать несколько раз.',
+    'audio.compare': 'Сравнить с песней', 'audio.compareTip': 'Играет сямисэн вместе с оригиналом — слышно, похоже или нет. Нажми ещё раз, чтобы выключить оригинал.',
+    'audio.fine': 'Тонкая настройка', 'audio.tooMuch': 'Дальше уже некуда — попробуй «Тонкую настройку»',
+    'audio.lo': 'Мелодия не ниже', 'audio.loTip': 'Всё ниже считается басом и аккомпанементом. Подними, если программа цепляет бас.',
+    'audio.lo48': 'C3 (низкий голос)', 'audio.lo60': 'C4 (высокий голос)', 'audio.lo67': 'G4 (флейта, скрипка)',
+    'audio.hi': 'Не выше', 'audio.hiTip': 'Всё выше — обертоны и тарелки. Опусти, если в мелодию попадают писки.',
+    'audio.sens': 'Чувствительность', 'audio.sensTip': 'Насколько тихие места ещё считать мелодией. Больше — больше нот в тихих местах, но и больше мусора.',
+    'audio.min': 'Самая короткая нота', 'audio.minTip': 'Меньше — ловит быстрые пассажи, трели и форшлаги. Больше — чище, но быстрые ноты сливаются.',
+    'audio.split': 'Повторы', 'audio.splitTip': 'Как охотно делить повторные щипки одной ноты. Больше — тремоло видно лучше, но барабаны могут резать длинные ноты.',
+    'audio.smooth': 'Плавность', 'audio.smoothTip': 'Штраф за скачки высоты. Больше — меньше случайных скачков, меньше — точнее на резких прыжках.',
+    'audio.bpm': 'Темп, BPM', 'audio.bpmTip': 'Нужен только для деления на такты. Пусто — угадать по ударам.', 'audio.bpmPh': 'авто', 'audio.bpmAuto': 'угадан ≈{n}',
+    'audio.orig': 'Оригинал', 'audio.origTip': 'Подмешать исходную песню в «Слушать» и «На время» — сравнить на слух или играть под неё. По умолчанию выключено: слышно только сямисэн.',
+    'audio.game': 'Запись из игры', 'audio.gameTip': 'Включи, если в файле играет сямисэн из Akayuki: берутся только ноты из строя, высота не сдвигается — мелодия звучит как в записи.',
+    'audio.hint': 'Обычно сюда заходить не нужно. Наведи на настройку — увидишь подсказку. Каждая песня помнит свои настройки.',
+    'unit.ms': '{n} мс', 'toast.origLoading': 'Загружаю оригинал…',
+    'copy.head': '{name} — сямисэн (Akayuki)', 'copy.legend': 'S+I = зажми S и дёрни I, ⇧ = держи Shift',
+
+    'free.last': 'последняя нота', 'free.hist': 'что ты сыграл', 'free.clear': 'Очистить', 'free.how': 'Как играть',
+    'free.p1': `Левая рука держит позицию: {f0} — струна {p0}, {f1} — струна {p1}, {f2} — струна {p2}.`,
+    'free.p2': `Правая дёргает: {pl}. Без позиции звучит открытая струна.`,
+    'free.p3': `${kc('Shift')} — всё на октаву выше.`,
+    'free.p4': 'Если зажато несколько позиций на одной струне, звучит самая дальняя — как на настоящем инструменте.',
+
+    'sound.title': 'Звуки сямисэна из игры', 'sound.folder': 'Открыть папку', 'sound.reload': 'Обновить',
+    'sound.step1': 'Нажми «Записать» у нужной ноты: у тебя будет 3 секунды, чтобы переключиться в Roblox.',
+    'sound.step2': 'Сыграй в игре <b>одну</b> эту ноту и не трогай ничего ~2 секунды — программа пишет то, что звучит в колонках.',
+    'sound.step3': 'Тишину до щипка программа обрежет сама. Достаточно даже одной записи: остальные ноты получатся из неё подстройкой высоты, но чем больше записано, тем естественнее звук.',
+    'sound.noShift': 'без Shift', 'sound.shift': 'с Shift', 'sound.count': 'записано {n} из {total}',
+    'sound.files': 'Можно положить и свои WAV-файлы в папку записей: имя по клавише (<b>Q.wav</b>, <b>shift_Q.wav</b>, <b>U.wav</b>) или по ноте (<b>C#5.wav</b>), 16 бит.',
+    'slot.has': '● записано', 'slot.none': 'нет записи', 'slot.play': 'Послушать', 'slot.rec': 'Записать', 'slot.del': 'Удалить',
+    'slot.countdown': 'через {n}… переключайся в Roblox', 'slot.recording': '● идёт запись — сыграй ноту',
+
+    'set.top': 'Поверх всех окон', 'set.topHint': 'Окно висит над Roblox. В Wayland может не сработать.',
+    'set.compact': 'Компактный листик', 'set.compactHint': 'Больше тактов на экране.',
+    'set.snow': 'Снег', 'set.snowHint': 'Тихо падающий снег поверх окна. Не мешает нажимать.',
+    'set.fx': 'Анимации', 'set.fxHint': 'Вспышки, печать, подпрыгивания. Выключи, если отвлекает.',
+    'set.vol': 'Громкость', 'set.volHint': 'Для игры с клавиатуры и прослушивания.',
+    'set.strict': 'Строгий Shift', 'set.strictHint': 'В тренировке нота с неправильным Shift считается ошибкой.',
+    'set.lang': 'Язык / Language', 'set.langHint': 'Меняется сразу, без перезапуска.',
+    'set.tuning': 'строй — какую ноту даёт клавиша', 'set.tSave': 'Сохранить строй', 'set.tReset': 'Стандартный',
+    'tuner.auto': 'Настроить по игре', 'tuner.live': 'Тюнер', 'tuner.back': '← Назад', 'tuner.skip': 'Пропустить', 'tuner.stop': 'Стоп',
+    'tuner.listening': 'слушаю звук игры…', 'tuner.cents': '{c} центов · {f} Гц',
+    'tuner.ask': 'Переключись в Roblox и сыграй {key} — один щипок. Клетка {i} из {n}.',
+    'tuner.done': 'Готово! Строй сохранён — проверь клетки.',
+    'tuner.liveHint': 'Сыграй ноту в игре — тюнер покажет, какая она. Стрелка по центру — нота чистая.',
+    'err.tuner_failed': 'Не получилось слушать звук: {detail}',
+    'set.keys': 'клавиши — какой кнопкой играть', 'set.kSave': 'Сохранить клавиши', 'set.kReset': 'Как в игре',
+    'set.keysHint': 'Если в игре поменяют раскладку — поменяй и тут: клик по клетке и нажми новую клавишу. Буквы и цифры, без повторов.',
+    'keys.pluck': 'щипок', 'toast.keysSaved': 'Клавиши сохранены.',
+    'err.keys_shape': 'Раскладка неполная.', 'err.keys_bad': 'Подходят только буквы A–Z и цифры.', 'err.keys_dupe': 'Одна клавиша назначена дважды.',
+    'set.where': 'Строй, язык, записи и рекорды хранятся в ~/.config/shamiyuki (в Windows — %APPDATA%\\shamiyuki).',
+    'tune.open': 'откр.', 'tune.openAria': '{s} открытая',
+
+    'neck.aria': 'Гриф', 'neck.title': 'гриф', 'neck.hint': 'чёрное — зажато, рамка — нужная клавиша',
+    'foot.snd': 'звук: {n} {n:запись|записи|записей}', 'foot.loading': 'загружаю звук…', 'foot.none': 'записей нет — вкладка 音 Звуки',
+    'foot.space': 'Space — старт', 'foot.esc': 'Esc — стоп', 'foot.open': 'Ctrl+O — открыть',
+
+    'toast.needSamples': 'Сначала запиши хотя бы одну ноту во вкладке «Звуки»', 'toast.noSamples': 'Пока нет ни одной записи',
+    'toast.recorded': 'Записано!', 'toast.recordedNote': 'Записано — нота {heard}.', 'toast.recordNoisy': 'Записано, но вокруг было шумно (птицы, музыка?) — лучше переиграть в тихом месте. Нота: {heard}.', 'toast.copied': 'Листик скопирован', 'toast.copyFail': 'Не получилось скопировать',
+    'toast.tuningSaved': 'Строй сохранён',
+    'err.sample_decode': 'Не прочиталась запись {file}', 'err.midi_read': 'Не удалось прочитать MIDI: {detail}',
+    'err.midi_empty': 'В файле нет нот (или только барабаны).', 'err.tuning_bad': 'Есть клетки, похожие не на ноту. Пример: C4, C#5, D#4',
+    'err.recorder_missing': 'Не получилось подключиться к звуку колонок: на Linux нужен parecord или pw-record, на Windows — включённое устройство вывода звука.', 'err.wav_16bit': 'Нужен 16-битный WAV',
+    'err.record_silent': 'Записалась тишина. Звук игры точно был слышен в колонках?', 'err.record_failed': 'Не удалось записать звук: {detail}',
+    'err.audio_decode': 'Не удалось разобрать аудио: {detail}', 'err.audio_short': 'Файл слишком короткий.',
+    'err.audio_no_melody': 'Мелодию не нашёл: попробуй файл, где мелодия громче.', 'err.audio_not_open': 'Сейчас открыт не аудиофайл.',
+    'err.audio_opts': 'Неверные настройки разбора.',
+  },
+  en: {
+    'win.min': 'Minimize', 'win.max': 'Maximize', 'win.close': 'Close',
+    'head.subtitle': 'shamisen trainer for Akayuki', 'head.open': 'Open MIDI / MP3',
+    'set.updates': 'Check for updates', 'set.updNow': 'check now', 'set.ver': 'version {v}',
+    'upd.title': 'Version {v} is out', 'upd.sub': 'You have {cur}. Recordings, tuning and records are kept.', 'upd.go': 'Update', 'upd.download': 'Download',
+    'upd.git': 'git pull', 'upd.notes': 'What’s new', 'upd.later': 'Later', 'upd.loading': 'Downloading… {p}%', 'upd.restart': 'Restart',
+    'upd.ready': 'Done — restart the app to finish.', 'upd.none': 'You have the latest version ({v}).', 'upd.offline': 'Couldn’t check for updates — no internet?',
+    'upd.manualSub': 'You run it from source — download the new version from the release page.', 'upd.gitSub': 'You run it from source with git — update with git pull.',
+    'upd.gitDone': 'Updated. Restart the app.', 'err.update_git_failed': 'git pull failed: {detail}', 'err.update_no_git': 'git not found.',
+    'err.update_manual': 'Auto-update works only in the built app.', 'err.update_not_ready': 'The update isn’t downloaded yet.',
+    'head.mine': 'My songs', 'mine.empty': 'Empty for now — open a song and it shows up here.', 'mine.demo': 'Demo: Jingle Bells',
+    'mine.drop': 'You can also drag a song file into the window.', 'mine.midi': 'MIDI', 'mine.audio': 'audio',
+    'mine.missing': 'File not found — removed it from the list.', 'mine.forget': 'Remove from list', 'mine.opening': 'Opening “{name}”…',
+    'audio.save': 'Save as MIDI',
+    'audio.saveTip': 'Saves the notes exactly as the sheet shows them. Next time the song opens instantly, no analysis, and you can share it.',
+    'toast.midiSaved': 'Saved {file}. It now opens instantly — find it in My songs.',
+    'drop.here': 'Drop to open the song', 'drop.busy': 'Opening…',
+    'err.file_missing': 'File not found: {file}', 'err.file_type': 'Not a song file: {file}. MIDI, MP3, WAV, FLAC and OGG work.',
+    'err.midi_save': 'Couldn’t save the MIDI: {detail}', 'err.nothing_to_save': 'Nothing to save yet.',
+    'tab.train': 'Practice', 'tab.sheet': 'Sheet', 'tab.free': 'Free play', 'tab.sound': 'Sounds', 'tab.set': 'Settings',
+
+    'train.learn': 'Learn', 'train.timed': 'Timed', 'train.speed': 'Speed', 'train.guide': 'guide melody',
+    'train.start': 'Start', 'train.stop': 'Stop',
+    'train.first': 'first: ', 'train.fromBar': 'from bar {n}: ', 'train.next': 'next: ', 'train.last': 'last note',
+    'train.switch': 'hands on the keys',
+    'train.hint': `Play with the same keys as in the game: hold a position {f0} / {f1} / {f2} and pluck a string {pl}, ${kc('Shift')} plays an octave up. “Learn” waits for the right note, “Timed” plays like a rhythm game. Space to start, Esc to stop.`,
+    'stat.acc': 'accuracy', 'stat.combo': 'combo', 'stat.p': 'perfect', 'stat.g': 'good', 'stat.m': 'miss', 'stat.best': 'best',
+    'judge.p': 'Perfect', 'judge.g': 'Good', 'judge.m': 'Miss', 'judge.wrong': 'Wrong note', 'judge.early': 'Too early',
+    'lane.learn': 'LEARN — play the highlighted note', 'lane.timed': 'TIMED — hit each note as it reaches the red line',
+    'grade.優': 'Excellent', 'grade.良': 'Good', 'grade.可': 'Pass', 'grade.未': 'Keep practicing',
+    'res.title': 'Result', 'res.again': 'Retry', 'res.close': 'Close',
+    'res.acc': 'Accuracy {pct}% · best combo {combo}', 'res.counts': 'Perfect {p} · Good {g} · Miss {m}',
+    'res.fromBar': 'From bar {n} — not counted for records', 'res.record': 'New record!', 'res.best': 'Best: {pct}% ({grade})',
+
+    'sheet.track': 'Track', 'sheet.melody': 'Melody', 'sheet.chords': 'Chords', 'sheet.transpose': 'transpose',
+    'sheet.lower': 'Lower', 'sheet.higher': 'Higher', 'sheet.auto': 'Auto-fit', 'sheet.shiftOn': 'Shift on', 'sheet.shiftOff': 'No Shift',
+    'sheet.listen': '▶ Listen', 'sheet.listenStop': '■ Stop', 'sheet.fromStart': 'from the start', 'sheet.fromBar': 'from bar {n}',
+    'sheet.fromReset': '⟲ From start', 'sheet.fromResetTitle': 'Reset start point', 'sheet.copy': 'Copy',
+    'sheet.bar': 'Bar {n}', 'sheet.sub': '{n} {n:note|notes} · transpose {tr}',
+    'info.exact': 'Exact: <b>{n}</b> of {total} {total:note|notes}', 'info.subs': ' · <span class="bad">{n} substituted</span> (dashed)',
+    'info.shifts': ' · {n} with Shift', 'info.noShift': ' · no Shift needed',
+    'info.tail': '. Hover a note for a hint, click it to hear it and start from there, right-click to remove it.',
+    'info.edits': ' · <span class="bad">{n} removed</span>',
+    'cut.one': 'Remove this note', 'cut.chord': 'Remove this chord', 'cut.pitch': 'Remove every “{key}” in the song',
+    'cut.undo': 'Bring back the last removed', 'cut.reset': 'Bring back all removed ({n})',
+    'toast.cut': 'Removed. Ctrl+Z to undo', 'toast.uncut': 'Brought it back', 'toast.uncutAll': 'All notes are back', 'err.edit_bad': 'Couldn’t remove the note.',
+    'tip.sub': 'needs {want}, not available — playing {got}',
+    'track.melody': 'Melody', 'track.n': 'Track {n}', 'track.ch': '{name} (ch. {n})', 'track.notes': '{n} {n:note|notes}',
+    'track.audio': 'Melody from audio', 'track.whole': 'Melody from the whole song',
+    'sheet.simple': 'Difficulty', 'sheet.simpleTip': 'Simpler — no fast ornaments, at most a note per half beat. Very simple — about one note per beat: the core of the melody.',
+    'simple.0': 'As original', 'simple.1': 'Simpler', 'simple.2': 'Very simple',
+    'audio.title': 'from audio', 'audio.re': 'Re-analyze', 'audio.reset': 'Back to auto', 'audio.working': 'Analyzing…',
+    'audio.resetTip': 'Forget this song’s settings and let the app pick them again.',
+    'audio.auto': 'set up automatically', 'audio.autoGame': 'set up automatically · recorded from the game', 'audio.mine': 'your settings for this song',
+    'audio.more': 'Too few notes', 'audio.moreTip': 'Notes are missing: fast, quiet or repeated ones. The app will catch more. You can press it several times.',
+    'audio.less': 'Too many extra notes', 'audio.lessTip': 'There are notes that aren’t in the song: noise, rattle, splitting. The app will be stricter. You can press it several times.',
+    'audio.compare': 'Compare with the song', 'audio.compareTip': 'Plays the shamisen together with the original so you can hear whether it matches. Press again to turn the original off.',
+    'audio.fine': 'Fine tuning', 'audio.tooMuch': 'Can’t go any further. Try “Fine tuning”',
+    'audio.lo': 'Melody not below', 'audio.loTip': 'Anything lower counts as bass and accompaniment. Raise it if the bass gets picked up.',
+    'audio.lo48': 'C3 (low voice)', 'audio.lo60': 'C4 (high voice)', 'audio.lo67': 'G4 (flute, violin)',
+    'audio.hi': 'Not above', 'audio.hiTip': 'Anything higher is overtones and cymbals. Lower it if squeaks end up in the melody.',
+    'audio.sens': 'Sensitivity', 'audio.sensTip': 'How quiet a passage can be and still count as melody. Higher finds more notes in quiet parts, but also more junk.',
+    'audio.min': 'Shortest note', 'audio.minTip': 'Lower catches fast runs, trills and grace notes. Higher is cleaner, but fast notes merge.',
+    'audio.split': 'Repeats', 'audio.splitTip': 'How eagerly repeated plucks of one note get split. Higher shows tremolo better, but drums may cut long notes.',
+    'audio.smooth': 'Smoothness', 'audio.smoothTip': 'Penalty for pitch jumps. Higher means fewer stray jumps; lower follows big leaps more closely.',
+    'audio.bpm': 'Tempo, BPM', 'audio.bpmTip': 'Only used to split bars. Leave empty to detect it from the beats.', 'audio.bpmPh': 'auto', 'audio.bpmAuto': 'detected ≈{n}',
+    'audio.orig': 'Original', 'audio.origTip': 'Mix in the source song in “Listen” and Timed mode, to compare by ear or play along. Off by default: you hear only the shamisen.',
+    'audio.game': 'Recorded from the game', 'audio.gameTip': 'Turn on if the file is the Akayuki shamisen itself: only notes from the tuning are used and the pitch isn’t shifted, so the melody sounds like the recording.',
+    'audio.hint': 'Usually you don’t need this. Hover a setting for a hint. Every song remembers its own settings.',
+    'unit.ms': '{n} ms', 'toast.origLoading': 'Loading the original…',
+    'copy.head': '{name} — shamisen (Akayuki)', 'copy.legend': 'S+I = hold S and pluck I, ⇧ = hold Shift',
+
+    'free.last': 'last note', 'free.hist': 'what you played', 'free.clear': 'Clear', 'free.how': 'How to play',
+    'free.p1': `Left hand holds a position: {f0} — string {p0}, {f1} — string {p1}, {f2} — string {p2}.`,
+    'free.p2': `Right hand plucks: {pl}. With no position held, the open string sounds.`,
+    'free.p3': `${kc('Shift')} — everything an octave up.`,
+    'free.p4': 'If several positions are held on one string, the farthest one sounds — just like a real instrument.',
+
+    'sound.title': 'Shamisen sounds from the game', 'sound.folder': 'Open folder', 'sound.reload': 'Refresh',
+    'sound.step1': 'Press “Record” next to a note: you get 3 seconds to switch to Roblox.',
+    'sound.step2': 'Play <b>just that one</b> note in the game and don’t touch anything for ~2 seconds — the app records what your speakers play.',
+    'sound.step3': 'Silence before the pluck is trimmed automatically. One recording is enough: other notes are pitch-shifted from it, but the more you record, the more natural it sounds.',
+    'sound.noShift': 'without Shift', 'sound.shift': 'with Shift', 'sound.count': '{n} of {total} recorded',
+    'sound.files': 'You can also drop your own WAV files into the recordings folder, named by key (<b>Q.wav</b>, <b>shift_Q.wav</b>, <b>U.wav</b>) or by note (<b>C#5.wav</b>), 16-bit.',
+    'slot.has': '● recorded', 'slot.none': 'not recorded', 'slot.play': 'Listen', 'slot.rec': 'Record', 'slot.del': 'Delete',
+    'slot.countdown': '{n}… switch to Roblox', 'slot.recording': '● recording — play the note',
+
+    'set.top': 'Always on top', 'set.topHint': 'Keeps the window above Roblox. May not work on Wayland.',
+    'set.compact': 'Compact sheet', 'set.compactHint': 'More bars on screen.',
+    'set.snow': 'Snow', 'set.snowHint': 'Quiet snow falling over the window. It doesn’t get in the way of clicks.',
+    'set.fx': 'Animations', 'set.fxHint': 'Flashes, the stamp, bounces. Turn off if it’s distracting.',
+    'set.vol': 'Volume', 'set.volHint': 'For keyboard play and listening.',
+    'set.strict': 'Strict Shift', 'set.strictHint': 'In practice, a note with the wrong Shift counts as a miss.',
+    'set.lang': 'Язык / Language', 'set.langHint': 'Applies instantly, no restart needed.',
+    'set.tuning': 'tuning — which note each key plays', 'set.tSave': 'Save tuning', 'set.tReset': 'Default',
+    'tuner.auto': 'Tune from the game', 'tuner.live': 'Tuner', 'tuner.back': '← Back', 'tuner.skip': 'Skip', 'tuner.stop': 'Stop',
+    'tuner.listening': 'listening to the game…', 'tuner.cents': '{c} cents · {f} Hz',
+    'tuner.ask': 'Switch to Roblox and play {key} once. Cell {i} of {n}.',
+    'tuner.done': 'Done! Tuning saved — check the cells.',
+    'tuner.liveHint': 'Play a note in the game and the tuner shows which one it is. Needle in the middle means in tune.',
+    'err.tuner_failed': 'Couldn’t listen to the sound: {detail}',
+    'set.keys': 'keys — which button plays what', 'set.kSave': 'Save keys', 'set.kReset': 'Game default',
+    'set.keysHint': 'If the game changes its keys, change them here too: click a cell and press the new key. Letters and digits, no repeats.',
+    'keys.pluck': 'pluck', 'toast.keysSaved': 'Keys saved.',
+    'err.keys_shape': 'The layout is incomplete.', 'err.keys_bad': 'Only letters A–Z and digits work.', 'err.keys_dupe': 'One key is used twice.',
+    'set.where': 'Tuning, language, recordings and records are stored in ~/.config/shamiyuki (on Windows, %APPDATA%\\shamiyuki).',
+    'tune.open': 'open', 'tune.openAria': '{s} open',
+
+    'neck.aria': 'Neck', 'neck.title': 'neck', 'neck.hint': 'black — held, outline — key to press',
+    'foot.snd': 'sound: {n} {n:recording|recordings}', 'foot.loading': 'loading sounds…', 'foot.none': 'no recordings — see 音 Sounds',
+    'foot.space': 'Space — start', 'foot.esc': 'Esc — stop', 'foot.open': 'Ctrl+O — open',
+
+    'toast.needSamples': 'Record at least one note in the Sounds tab first', 'toast.noSamples': 'No recordings yet',
+    'toast.recorded': 'Recorded!', 'toast.recordedNote': 'Recorded — note {heard}.', 'toast.recordNoisy': 'Recorded, but it was noisy around (birds, music?) — better retake it somewhere quiet. Note: {heard}.', 'toast.copied': 'Sheet copied', 'toast.copyFail': 'Couldn’t copy',
+    'toast.tuningSaved': 'Tuning saved',
+    'err.sample_decode': 'Couldn’t read recording {file}', 'err.midi_read': 'Couldn’t read the MIDI file: {detail}',
+    'err.midi_empty': 'No notes in this file (or drums only).', 'err.tuning_bad': 'Some cells aren’t notes. Example: C4, C#5, D#4',
+    'err.recorder_missing': 'Could not tap the speaker sound: on Linux it needs parecord or pw-record, on Windows a working output device.', 'err.wav_16bit': 'Needs a 16-bit WAV',
+    'err.record_silent': 'Recorded only silence. Was the game audible in your speakers?', 'err.record_failed': 'Recording failed: {detail}',
+    'err.audio_decode': 'Couldn’t decode the audio: {detail}', 'err.audio_short': 'The file is too short.',
+    'err.audio_no_melody': 'No melody found — try a song where the melody is louder.', 'err.audio_not_open': 'No audio file is open.',
+    'err.audio_opts': 'Invalid analysis settings.',
+  },
+};
+const LANGS = Object.keys(I18N);
+const sysLang = () => (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+let lang = sysLang();
+// Plural form index: ru — one / few / many, en — one / other.
+const pluralIdx = n => lang === 'ru'
+  ? (n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2)
+  : (n === 1 ? 0 : 1);
+// t('info.exact', {n: 67, total: 70}): {name} inserts a value, {name:one|few|many} picks a plural form.
+function t(key, params = {}) {
+  const s = I18N[lang][key] ?? I18N.en[key] ?? key;
+  return s.replace(/\{(\w+)(?::([^}]*))?\}/g, (m, name, forms) => {
+    if (!(name in params)) return m;
+    if (forms === undefined) return params[name];
+    const f = forms.split('|');
+    return f[Math.min(pluralIdx(Math.abs(+params[name])), f.length - 1)];
+  });
+}
+// Error from Python: {error: code, detail?, ...} → text. Detail is appended if the template has no {detail}.
+function errText(res) {
+  const key = 'err.' + res.error, tpl = I18N[lang][key] ?? I18N.en[key];
+  if (!tpl) return String(res.error) + (res.detail ? ` (${res.detail})` : '');
+  return t(key, res) + (res.detail && !tpl.includes('{detail}') ? ` (${res.detail})` : '');
+}
+// Static markup: data-i18n (text), data-i18n-html, data-i18n-aria, data-i18n-title; data-i18n-args — JSON params.
+function applyI18n(root = document) {
+  document.documentElement.lang = lang;
+  const args = el => { try { return el.dataset.i18nArgs ? JSON.parse(el.dataset.i18nArgs) : {}; } catch (e) { return {}; } };
+  root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n, args(el)); });
+  root.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml, args(el)); });
+  root.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria, args(el))));
+  root.querySelectorAll('[data-i18n-title]').forEach(el => el.setAttribute('title', t(el.dataset.i18nTitle, args(el))));
+  root.querySelectorAll('[data-i18n-placeholder]').forEach(el => el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder, args(el))));
+  $('lRu').setAttribute('aria-pressed', String(lang === 'ru'));
+  $('lEn').setAttribute('aria-pressed', String(lang === 'en'));
+}
+
+let api = null, data = null, tuning = null, tab = 'train', songInfo = null, slotCount = null, slotTotal = 36;
+const opts = {track: 0, chords: false, shift: true, transpose: 0, simple: 0};
+const settings = {top: false, compact: false, vol: .8, strict: true, lang: null, mix: 0, fx: true, snow: true, updates: true};
+try { Object.assign(settings, JSON.parse(localStorage.getItem('dojo') || '{}')); } catch (e) {}
+if (LANGS.includes(settings.lang)) lang = settings.lang;  // cache for the first paint; the source of truth is settings.json
+const saveSettings = () => { try { localStorage.setItem('dojo', JSON.stringify(settings)); } catch (e) {} };
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 3200); }
+
+/* ================= Sound: WebAudio from recordings ================= */
+const audio = {ctx: null, buffers: [], voices: [null, null, null], master: null, loaded: false};
+function ctx() {
+  if (!audio.ctx) {
+    audio.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    audio.master = audio.ctx.createGain(); audio.master.gain.value = settings.vol; audio.master.connect(audio.ctx.destination);
+  }
+  if (audio.ctx.state === 'suspended') audio.ctx.resume();
+  return audio.ctx;
+}
+async function loadSamples() {
+  const list = await api.sample_data(), c = ctx();
+  const out = [];
+  for (const s of list) {
+    const bin = atob(s.b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    try { out.push({midi: s.midi, buf: await c.decodeAudioData(bytes.buffer)}); } catch (e) { toast(errText({error: 'sample_decode', file: s.file})); }
+  }
+  audio.buffers = out.sort((a, b) => a.midi - b.midi);
+  audio.loaded = true;
+  renderSndStatus();
+}
+function renderSndStatus() {
+  const n = audio.buffers.length;
+  $('sndDot').classList.toggle('off', !n && audio.loaded);
+  // Until the first load finishes, say so: "no recordings" would be a lie for a second.
+  $('sndTxt').textContent = !audio.loaded ? t('foot.loading') : n ? t('foot.snd', {n}) : t('foot.none');
+}
+// Nearest recording + pitch shift via playback rate (2^(semitones/12)).
+// In Akayuki a plucked note rings for about 0.7 s; the app does the same.
+const NOTE_LEN = .7;
+function playMidi(midi, string = -1, when = 0, gain = 1) {
+  if (!audio.buffers.length) return;
+  const c = ctx();
+  let best = audio.buffers[0];
+  for (const b of audio.buffers) if (Math.abs(b.midi - midi) < Math.abs(best.midi - midi)) best = b;
+  const src = c.createBufferSource(), g = c.createGain(), rate = 2 ** ((midi - best.midi) / 12);
+  const at = when || c.currentTime;
+  src.buffer = best.buf; src.playbackRate.value = rate;
+  g.gain.value = gain; src.connect(g).connect(audio.master);
+  src.start(at);
+  if (string >= 0) {  // a new pluck mutes the previous note on the same string, like a real instrument
+    const old = audio.voices[string];
+    if (old) { old.g.gain.setTargetAtTime(0, at, .015); old.src.stop(at + .1); }
+    g.gain.setValueAtTime(gain, at + NOTE_LEN - .08);
+    g.gain.linearRampToValueAtTime(0, at + NOTE_LEN);
+    src.stop(at + NOTE_LEN + .05);
+    audio.voices[string] = {src, g, base: best.midi, end: at + NOTE_LEN};
+  }
+}
+// The string is still ringing and a fret was pressed or let go (or Shift): the note slides
+// to the new pitch without a new pluck, like in the game. Returns true if it did.
+function retune(string, midi) {
+  const v = audio.voices[string];
+  if (!v || !audio.ctx || audio.ctx.currentTime > v.end - .03) return false;
+  v.src.playbackRate.setTargetAtTime(2 ** ((midi - v.base) / 12), audio.ctx.currentTime, .004);
+  return true;
+}
+function stopAllSound() {
+  if (!audio.ctx) return;
+  audio.ctx.close(); audio.ctx = null; audio.voices = [null, null, null];
+  const bufs = audio.buffers; ctx(); audio.buffers = bufs;
+}
+
+/* ================= Snow ================= */
+// Soft dots drifting down over the window: small, slow and faint far away, a bit bigger up close.
+// A canvas that ignores the mouse; it sleeps while the window is hidden or snow is off.
+const snow = {
+  el: null, cx: null, flakes: [], on: false, raf: 0, last: 0, w: 0, h: 0,
+  size() {
+    const d = devicePixelRatio || 1; this.w = innerWidth; this.h = innerHeight;
+    this.el.width = this.w * d; this.el.height = this.h * d; this.cx.setTransform(d, 0, 0, d, 0, 0);
+    const want = Math.round(Math.min(110, this.w * this.h / 9000));
+    while (this.flakes.length < want) this.flakes.push(this.flake(true));
+    this.flakes.length = want;
+  },
+  flake(anywhere) {
+    const z = Math.random();  // 0 far … 1 near
+    return {x: Math.random() * this.w, y: anywhere ? Math.random() * this.h : -6, z, r: .8 + z * 2.2,
+            vy: 12 + z * 30, sway: Math.random() * 6.28, sw: .3 + Math.random() * .7};
+  },
+  toggle(on) {
+    if (!this.el) { this.el = $('snow'); this.cx = this.el.getContext('2d'); addEventListener('resize', () => this.on && this.size()); }
+    if (on === this.on) return;
+    this.on = on; cancelAnimationFrame(this.raf);
+    if (on) { this.el.style.display = ''; this.size(); this.last = performance.now(); this.raf = requestAnimationFrame(t => this.frame(t)); }
+    else { this.el.style.display = 'none'; this.flakes = []; }
+  },
+  frame(t) {
+    if (!this.on) return;
+    const dt = Math.min(.05, (t - this.last) / 1000); this.last = t;
+    const c = this.cx; c.clearRect(0, 0, this.w, this.h);
+    for (let i = 0; i < this.flakes.length; i++) {
+      const f = this.flakes[i];
+      f.y += f.vy * dt; f.sway += f.sw * dt;
+      if (f.y > this.h + 6) { this.flakes[i] = this.flake(false); continue; }
+      c.globalAlpha = .5 + f.z * .45;
+      c.fillStyle = '#fff'; c.strokeStyle = 'rgba(105,120,148,.28)'; c.lineWidth = .8;  // white, with a faint edge for the pale side
+      c.beginPath(); c.arc(f.x + Math.sin(f.sway) * (4 + f.z * 10), f.y, f.r, 0, 6.2832); c.fill(); c.stroke();
+    }
+    c.globalAlpha = 1;
+    this.raf = requestAnimationFrame(t2 => this.frame(t2));
+  },
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) snow.toggle(false); else snow.toggle(settings.snow && motionOn()); });
+
+/* ================= Animations ================= */
+const motionOn = () => settings.fx && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Restart a CSS animation that is bound to a class.
+function retrigger(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+// Rings on the lane: drawn by drawLane; a small loop keeps redrawing while any ring is alive.
+const fx = [];
+let fxRaf = 0;
+function laneFx(string, kind) {
+  if (!motionOn()) return;
+  fx.push({string, kind, t0: performance.now()});
+  if (!fxRaf) fxRaf = requestAnimationFrame(fxTick);
+}
+function fxTick() {
+  const now = performance.now();
+  while (fx.length && now - fx[0].t0 > 450) fx.shift();
+  if (!trainer.running || trainer.mode !== 'time') drawLane();  // the timed loop redraws by itself
+  fxRaf = fx.length ? requestAnimationFrame(fxTick) : 0;
+  if (!fx.length) drawLane();
+}
+
+/* ================= Keyboard: playing like in Roblox ================= */
+// Which physical key does what. Built from the layout in tuning.strings, so custom keys work everywhere.
+let FRETS = {}, PLUCK = {};
+const keyCode = ch => (/[0-9]/.test(ch) ? 'Digit' : 'Key') + ch.toUpperCase();
+function rebuildKeyMap() {
+  FRETS = {}; PLUCK = {};
+  tuning.strings.forEach((s, si) => {
+    PLUCK[keyCode(s.pluck)] = si;
+    s.frets.forEach((f, fi) => { if (f) FRETS[keyCode(f)] = [si, fi]; });
+  });
+}
+// Key hints in the trainer and free play follow the current layout.
+function updateKeyHints() {
+  const fr = tuning.strings.map(s => kc(...s.frets.filter(Boolean)));
+  const args = JSON.stringify({f0: fr[0], f1: fr[1], f2: fr[2], pl: kcs(...tuning.strings.map(s => s.pluck)),
+    p0: tuning.strings[0].pluck, p1: tuning.strings[1].pluck, p2: tuning.strings[2].pluck});
+  document.querySelectorAll('[data-i18n-html="train.hint"], [data-i18n-html="free.p1"], [data-i18n-html="free.p2"]')
+    .forEach(el => { el.dataset.i18nArgs = args; });
+  applyI18n();
+}
+const held = new Set();
+let shiftHeld = false;
+function fretOn(string) {
+  let f = 0;
+  for (const code of held) { const v = FRETS[code]; if (v && v[0] === string && v[1] > f) f = v[1]; }
+  return f;
+}
+function pluck(string) {
+  if (!tuning) return;
+  const f = fretOn(string), shift = shiftHeld;
+  const midi = tuning.midi[string][f] + (shift ? 12 : 0);
+  const key = {string, fret: tuning.strings[string].frets[f], pluck: tuning.strings[string].pluck, shift, midi};
+  playMidi(midi, string);
+  flashKey(string, f);
+  onFree(key);
+  trainer.onPluck(key);
+}
+const typing = e => ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Shift') { if (!e.repeat) { shiftHeld = true; drawNeck(); slideAll(); } return; }
+  if (typing(e)) return;
+  if (e.ctrlKey && e.code === 'KeyO') { e.preventDefault(); $('open').click(); return; }
+  if (e.ctrlKey && e.code === 'KeyZ') { e.preventDefault(); if (songInfo?.edits) editNotes({undo: true}); return; }
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.code in FRETS) { e.preventDefault(); if (!e.repeat) { held.add(e.code); drawNeck(); slide(FRETS[e.code][0]); } return; }
+  if (e.code in PLUCK) { e.preventDefault(); if (!e.repeat) pluck(PLUCK[e.code]); return; }
+  if (e.code === 'Space') { e.preventDefault(); if (tab === 'sheet') toggleListen(); else trainer.running ? trainer.stop() : trainer.start(); }
+  if (e.code === 'Escape') { trainer.stop(); stopListen(); }
+});
+document.addEventListener('keyup', e => {
+  if (e.key === 'Shift') { shiftHeld = false; drawNeck(); slideAll(); return; }
+  if (held.delete(e.code)) { drawNeck(); if (FRETS[e.code]) slide(FRETS[e.code][0]); }
+});
+// Fret change on a ringing string → the sound follows the new fret.
+function slide(string) {
+  if (!tuning) return;
+  const f = fretOn(string);
+  if (retune(string, tuning.midi[string][f] + (shiftHeld ? 12 : 0))) flashKey(string, f);
+}
+const slideAll = () => tuning?.strings.forEach((_, s) => slide(s));
+window.addEventListener('blur', () => { held.clear(); shiftHeld = false; drawNeck(); });
+
+/* ================= Neck ================= */
+let want = null;
+function renderNeck() {
+  $('neck').innerHTML = tuning.strings.map((s, si) =>
+    `<div class="nrow" style="--c:var(${COL[si]})"><div class="key pl" id="pl-${si}" data-s="${si}">${s.pluck}</div>` +
+    s.frets.map((f, fi) => `<div class="key" id="k-${si}-${fi}">${f || '·'}<small>${esc(tuning.notes[si][fi])}</small></div>`).join('') + '</div>'
+  ).join('');
+  document.querySelectorAll('.key.pl').forEach(el => el.addEventListener('mousedown', () => pluck(+el.dataset.s)));
+  // Generated labels carry data-i18n too, so a language switch doesn't wipe unsaved tuning cells.
+  rebuildKeyMap();
+  const nums = tuning.strings[0].frets.slice(1).map((_, i) => `<span>${i + 1}</span>`).join('');
+  $('keysEd').innerHTML = `<span></span><span data-i18n="keys.pluck">${t('keys.pluck')}</span>${nums}` + tuning.strings.map((s, si) =>
+    `<span style="color:var(${COL[si]});font-weight:700">${si + 1}</span>` +
+    [s.pluck, ...s.frets.slice(1)].map((k, ki) => `<input class="kin" maxlength="1" data-s="${si}" data-k="${ki}" value="${esc(k)}" aria-label="${esc(s.pluck)} ${ki}">`).join('')).join('');
+  document.querySelectorAll('#keysEd .kin').forEach(el => el.addEventListener('keydown', e => {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey) return;  // Tab, Backspace etc. work as usual
+    e.preventDefault();
+    const ch = e.code.startsWith('Key') ? e.code.slice(3) : e.code.startsWith('Digit') ? e.code.slice(5) : '';
+    if (ch) el.value = ch;  // physical key, so it works on any keyboard layout
+  }));
+  $('tune').innerHTML = `<span></span><span data-i18n="tune.open">${t('tune.open')}</span>${nums}` + tuning.strings.map((s, si) =>
+    `<span style="color:var(${COL[si]});font-weight:700">${s.pluck}</span>` +
+    s.frets.map((f, fi) => `<input data-s="${si}" data-f="${fi}" value="${esc(tuning.notes[si][fi])}" ` +
+      (f ? `aria-label="${esc(s.pluck + ' ' + f)}">` : `data-i18n-aria="tune.openAria" data-i18n-args="${esc(JSON.stringify({s: s.pluck}))}" aria-label="${esc(t('tune.openAria', {s: s.pluck}))}">`)).join('')).join('');
+  updateKeyHints();
+  drawNeck();
+}
+function drawNeck() {
+  if (!tuning) return;
+  for (let s = 0; s < tuning.strings.length; s++) {
+    const f = fretOn(s);
+    for (let i = 0; i < tuning.strings[s].frets.length; i++) {
+      const el = $(`k-${s}-${i}`); if (!el) continue;
+      el.classList.toggle('held', i > 0 && i === f);
+      el.classList.toggle('want', !!want && want.string === s && tuning.strings[s].frets.indexOf(want.fret) === i);
+    }
+    $('pl-' + s)?.classList.toggle('want', !!want && want.string === s);
+  }
+  $('kShift').classList.toggle('held', shiftHeld);
+  $('kShift').classList.toggle('want', !!want && want.shift);
+}
+function flashKey(s, f) {
+  const els = [$('pl-' + s), f ? $(`k-${s}-${f}`) : $(`k-${s}-0`)];
+  els.forEach(el => { if (!el) return; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 120); if (motionOn()) retrigger(el, 'ring'); });
+  if (motionOn()) retrigger($('pl-' + s)?.parentElement, 'vib');
+}
+
+/* ================= Sheet ================= */
+const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const nn = m => NAMES[m % 12] + (Math.floor(m / 12) - 1);
+const keyText = k => (k.shift ? '⇧' : '') + (k.fret ? k.fret + '+' : '') + k.pluck;
+const evText = e => e.keys.length > 1 ? '[' + e.keys.map(keyText).join(' ') + ']' : keyText(e.keys[0]);
+const tipText = e => e.sub ? t('tip.sub', {want: nn(e.want), got: nn(e.keys[0].midi)}) : e.keys.map(k => nn(k.midi)).join(', ');
+const chip = (k, i, sub, tip) => `<button class="ch${sub ? ' sub' : ''}" data-i="${i}" style="--c:var(${COL[k.string]})" title="${esc(tip)}">` +
+  (k.shift ? '<span class="s">⇧</span>' : '') + (k.fret ? `<span class="f">${esc(k.fret)}</span>` : '') + `<span class="p">${esc(k.pluck)}</span></button>`;
+function renderSheet() {
+  $('songName').textContent = data.name;
+  $('songSub').textContent = t('sheet.sub', {n: data.total, tr: (data.transpose > 0 ? '+' : '') + data.transpose});
+  $('tr').value = data.transpose;
+  $('info').innerHTML = t('info.exact', {n: data.total - data.subs, total: data.total}) + (data.subs ? t('info.subs', {n: data.subs}) : '') +
+    (data.shifts ? t('info.shifts', {n: data.shifts}) : t('info.noShift')) + (data.removed ? t('info.edits', {n: data.removed}) : '') + t('info.tail');
+  $('bars').innerHTML = data.bars.map((b, bi) => `<div class="bar" style="--d:${Math.min(bi, 24) * 25}ms"><div class="n">${esc(t('sheet.bar', {n: b.num}))}</div><div class="r">` + b.events.map(i => {
+    const e = data.events[i], tip = tipText(e), c = e.keys.map(k => chip(k, i, e.sub, tip)).join('');
+    return e.keys.length > 1 ? `<span class="chord">${c}</span>` : c;
+  }).join('') + '</div></div>').join('');
+}
+function sheetText() {
+  if (!data?.events.length) return '';
+  const lines = [t('copy.head', {name: data.name}), t('copy.legend'), ''];
+  const chunks = data.bars.map(b => b.events.map(i => evText(data.events[i])).join(' '));
+  for (let i = 0; i < chunks.length; i += 4) lines.push(chunks.slice(i, i + 4).join('  |  '));
+  return lines.join('\n');
+}
+function markChip(i) {
+  document.querySelectorAll('.ch.on').forEach(el => el.classList.remove('on'));
+  const els = document.querySelectorAll(`.ch[data-i="${i}"]`); els.forEach(el => el.classList.add('on'));
+  if (tab === 'sheet') els[0]?.scrollIntoView({block: 'nearest'});
+}
+/* Start point: event index to listen / practice from (-1 = from the start). */
+let startAt = -1;
+const fromIdx = () => (startAt >= 0 && data && startAt < data.events.length ? startAt : 0);
+const barOf = i => data.bars.find(b => b.events.includes(i));
+const barNum = i => barOf(i)?.num ?? '?';
+function paintStart() {
+  document.querySelectorAll('.ch.start').forEach(el => el.classList.remove('start'));
+  if (startAt >= 0) document.querySelectorAll(`.ch[data-i="${startAt}"]`).forEach(el => el.classList.add('start'));
+  $('from').textContent = startAt >= 0 ? t('sheet.fromBar', {n: barNum(startAt)}) : t('sheet.fromStart');
+  $('from').classList.toggle('set', startAt >= 0);
+  $('fromReset').disabled = startAt < 0;
+}
+function setStart(i) {
+  startAt = i;
+  paintStart();
+  if (data && !trainer.running) { trainer.idx = fromIdx(); showFirst(); drawLane(); }
+}
+function showFirst() {
+  const e = data.events[trainer.idx];
+  $('tCur').textContent = '';
+  $('tNxt').textContent = e ? (trainer.idx ? t('train.fromBar', {n: barNum(trainer.idx)}) : t('train.first')) + evText(e) : '';
+}
+/* Original song (files from MP3/WAV): to compare by ear and to play along with. */
+const orig = {buf: null, loading: null, gain: null};
+function resetOriginal() { orig.buf = null; orig.loading = null; orig.gain = null; }
+function originalBuffer(force = false) {
+  if (!songInfo?.audio || !(settings.mix > 0 || force)) return Promise.resolve(null);
+  if (orig.buf) return Promise.resolve(orig.buf);
+  if (!orig.loading) orig.loading = (async () => {
+    const res = await api.audio_data(); if (!res) return null;
+    const bin = atob(res.b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    try { orig.buf = await ctx().decodeAudioData(bytes.buffer); } catch (e) { orig.buf = null; }
+    return orig.buf;
+  })();
+  return orig.loading;
+}
+function playOriginal(buf, when, offset, rate) {
+  const c = ctx(), src = c.createBufferSource(), g = c.createGain();
+  src.buffer = buf; src.playbackRate.value = rate; g.gain.value = settings.mix;
+  src.connect(g).connect(audio.master); src.start(when, Math.max(0, offset));
+  orig.gain = g;
+}
+let listen = null;
+const LOOKAHEAD = .3;  // seconds of notes handed to the sound card ahead of time
+const paintListen = () => { $('listen').textContent = t(listen ? 'sheet.listenStop' : 'sheet.listen'); };
+function toggleListen() { listen ? stopListen() : startListen(); }
+async function startListen() {
+  if (!data?.events.length) return;
+  if (songInfo?.audio && settings.mix > 0 && !orig.buf) toast(t('toast.origLoading'));
+  const buf = settings.mix > 0 ? await originalBuffer() : null;
+  if (listen) return;
+  if (!audio.buffers.length && !buf) { toast(t('toast.needSamples')); return; }
+  trainer.stop();
+  const from = fromIdx(), c = ctx(), sp = +$('tSpeed').value, t0 = c.currentTime + .2, base = data.events[from].time;
+  if (buf) playOriginal(buf, t0, base, sp);  // song times of audio files are real seconds
+  // Notes are played along the way, a moment ahead — the same loop that makes the string twitch —
+  // instead of queueing the whole song at once (a long song is over a thousand sounds).
+  listen = {t0, base, sp, i: from - 1, next: from};
+  paintListen();
+  const tick = () => {
+    if (!listen) return;
+    const c = ctx(), now = listen.base + (c.currentTime - listen.t0) * listen.sp;
+    while (listen.next < data.events.length && data.events[listen.next].time <= now + LOOKAHEAD * listen.sp) {
+      const j = listen.next++, e = data.events[j], at = Math.max(c.currentTime, listen.t0 + (e.time - listen.base) / listen.sp);
+      for (const k of e.keys) playMidi(k.midi, -1, at, .9);
+    }
+    let i = listen.i; while (i + 1 < data.events.length && data.events[i + 1].time <= now) i++;
+    if (i !== listen.i) {
+      listen.i = i; markChip(i);
+      const k = data.events[i]?.keys[0];
+      if (k) { if (motionOn()) retrigger($('pl-' + k.string)?.parentElement, 'vib'); }
+    }
+    if (now > data.events[data.events.length - 1].time + 1.5) { stopListen(); return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function stopListen() { if (!listen) return; listen = null; stopAllSound(); paintListen(); markChip(-1); }
+
+/* ================= Trainer ================= */
+const lane = $('lane'), lx = lane.getContext('2d');
+let W = 0, H = 0;
+new ResizeObserver(() => { const r = lane.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; lane.width = W * d; lane.height = H * d; lx.setTransform(d, 0, 0, d, 0, 0); drawLane(); }).observe(lane);
+
+const trainer = {
+  mode: 'wait', running: false, cd: 0, idx: 0, t0: 0, base: 0, sp: 1, marks: [], p: 0, g: 0, m: 0, combo: 0, maxCombo: 0, mistake: false, raf: 0, last: null, backing: false,
+  target() { return data.events[this.idx]?.keys[0]; },
+  reset() {
+    this.idx = fromIdx(); this.marks = data ? data.events.map(() => null) : []; this.p = this.g = this.m = this.combo = this.maxCombo = 0; this.mistake = false;
+    $('result').classList.remove('on'); setJudge(''); updateStats(); $('sCombo').parentElement.classList.remove('big');
+  },
+  start() {
+    if (!data?.events.length) return;
+    stopListen(); this.reset(); this.running = true; this.sp = +$('tSpeed').value;
+    paintStartBtn();
+    if (this.mode === 'wait') { this.showTarget(); }
+    else {
+      this.base = data.events[this.idx].time; this.t0 = performance.now() + COUNT_IN * 1000;
+      const c = ctx(), at = c.currentTime + COUNT_IN;
+      this.at = at; this.gNext = $('guide').checked ? this.idx : Infinity;  // guide notes are played along the way, see loop()
+      // Song from audio: the original plays as a backing track.
+      this.backing = !!(songInfo?.audio && settings.mix > 0 && orig.buf);
+      if (this.backing) playOriginal(orig.buf, at, this.base, this.sp);
+    }
+    cancelAnimationFrame(this.raf); this.loop();
+  },
+  stop() {
+    if (!this.running) return;
+    this.running = false; cancelAnimationFrame(this.raf); paintStartBtn(); $('callout').innerHTML = ''; this.cd = 0;
+    want = null; drawNeck(); if ($('guide').checked || this.backing) stopAllSound(); this.backing = false; drawLane();
+  },
+  songTime() { return this.base + (performance.now() - this.t0) / 1000 * this.sp; },
+  loop() {
+    if (!this.running) return;
+    if (this.mode === 'time') {
+      const c = ctx();
+      while (this.gNext < data.events.length && data.events[this.gNext].time <= this.base + (c.currentTime - this.at + LOOKAHEAD) * this.sp) {
+        const j = this.gNext++, e = data.events[j];
+        playMidi(e.keys[0].midi, -1, Math.max(c.currentTime, this.at + (e.time - this.base) / this.sp), .35);
+      }
+      const now = performance.now();
+      if (now < this.t0) {
+        const n = Math.ceil((this.t0 - now) / 1000);
+        if (n !== this.cd) { this.cd = n; $('callout').innerHTML = `<b>${n}</b><span>${esc(t('train.switch'))}</span>`; }
+      } else {
+        if (this.cd) { this.cd = 0; $('callout').innerHTML = ''; }
+        const st = this.songTime();
+        const from = fromIdx();  // notes before the start point are neither played nor judged
+        data.events.forEach((e, i) => { if (i >= from && !this.marks[i] && e.time < st - WIN_G * this.sp) this.judge(i, 'm'); });
+        while (this.idx < data.events.length && this.marks[this.idx]) this.idx++;
+        this.showTarget();
+        if (st > data.events[data.events.length - 1].time + 1) { this.finish(); return; }
+      }
+    }
+    drawLane();
+    this.raf = requestAnimationFrame(() => this.loop());
+  },
+  showTarget() {
+    const e = data.events[this.idx];
+    want = e ? e.keys[0] : null; drawNeck();
+    $('tCur').textContent = e ? evText(e) : '';
+    $('tCur').style.color = e ? css(COL[e.keys[0].string]) : '';
+    $('tNxt').textContent = data.events[this.idx + 1] ? t('train.next') + evText(data.events[this.idx + 1]) : (e ? t('train.last') : '');
+    markChip(this.idx);
+  },
+  matches(k, w) { return k.string === w.string && k.fret === w.fret && (!settings.strict || k.shift === w.shift); },
+  onPluck(k) {
+    if (!this.running || !data) return;
+    if (this.mode === 'wait') {
+      const w = this.target(); if (!w) return;
+      if (this.matches(k, w)) { this.judge(this.idx, this.mistake ? 'g' : 'p'); this.mistake = false; this.idx++; this.showTarget(); if (this.idx >= data.events.length) this.finish(); }
+      else { this.mistake = true; this.combo = 0; setJudge('judge.wrong', 'm'); updateStats(); }
+      return;
+    }
+    const st = this.songTime();
+    let best = -1, bd = 1e9;
+    const from = fromIdx();
+    data.events.forEach((e, i) => { const d = Math.abs(e.time - st); if (i >= from && !this.marks[i] && d <= WIN_G * this.sp && d < bd) { bd = d; best = i; } });
+    if (best < 0) { setJudge('judge.early', 'm'); this.combo = 0; updateStats(); return; }
+    if (!this.matches(k, data.events[best].keys[0])) { this.judge(best, 'm', 'judge.wrong'); return; }
+    this.judge(best, bd <= WIN_P * this.sp ? 'p' : 'g');
+  },
+  judge(i, kind, textKey) {
+    if (this.marks[i]) return;
+    this.marks[i] = kind;
+    if (kind === 'p') { this.p++; this.combo++; } else if (kind === 'g') { this.g++; this.combo++; } else { this.m++; this.combo = 0; }
+    this.maxCombo = Math.max(this.maxCombo, this.combo);
+    laneFx(data.events[i].keys[0].string, kind);
+    const st = $('sCombo').parentElement;
+    st.classList.toggle('big', this.combo >= 10);
+    if (kind !== 'm' && motionOn()) retrigger(st, 'bump');
+    setJudge(textKey || 'judge.' + kind, kind); updateStats();
+  },
+  accuracy() { const n = this.p + this.g + this.m; return n ? (this.p + .6 * this.g) / n : 0; },
+  async finish() {
+    this.stop();
+    const acc = this.accuracy();
+    const grade = acc >= .9 ? '優' : acc >= .75 ? '良' : acc >= .5 ? '可' : '未';
+    this.last = {grade, pct: Math.round(acc * 100), combo: this.maxCombo, p: this.p, g: this.g, m: this.m, from: fromIdx(), res: null};
+    if (!this.last.from) this.last.res = await api.submit_score(scoreKey(), {accuracy: acc, grade, speed: this.sp, p: this.p, g: this.g, m: this.m});
+    renderResult();
+    $('result').classList.add('on');
+    if (!this.last.from) showBest();
+  },
+};
+function renderResult() {
+  const r = trainer.last; if (!r) return;
+  $('rGrade').textContent = r.grade; $('rTitle').textContent = t('grade.' + r.grade);
+  $('rAcc').textContent = t('res.acc', {pct: r.pct, combo: r.combo});
+  $('rCounts').textContent = t('res.counts', r);
+  $('rBest').textContent = r.from ? t('res.fromBar', {n: barNum(r.from)})
+    : r.res.record ? t('res.record') : t('res.best', {pct: Math.round(r.res.best.accuracy * 100), grade: r.res.best.grade});
+}
+const paintStartBtn = () => { $('tStart').textContent = t(trainer.running ? 'train.stop' : 'train.start'); };
+const scoreKey = () => `${data.name}|${data.track}|${data.transpose}|${trainer.mode}`;
+async function showBest() { const b = data ? await api.best(scoreKey()) : null; $('sBest').textContent = b ? `${Math.round(b.accuracy * 100)}%` : '—'; }
+function updateStats() {
+  const n = trainer.p + trainer.g + trainer.m;
+  $('sAcc').textContent = n ? Math.round(trainer.accuracy() * 100) + '%' : '—';
+  $('sCombo').textContent = trainer.combo; $('sP').textContent = trainer.p; $('sG').textContent = trainer.g; $('sM').textContent = trainer.m;
+}
+let judgeKey = '';  // remembered so the verdict can be redrawn after a language switch
+function setJudge(key, kind) {
+  judgeKey = key; const j = $('judge'); j.textContent = key ? t(key) : ''; j.className = 'judge ' + (kind || '');
+  if (key && motionOn()) { void j.offsetWidth; j.classList.add('pop'); }
+}
+
+function drawLane() {
+  if (!W) return;
+  lx.clearRect(0, 0, W, H);
+  const top = 26, rowH = (H - top - 14) / 3, hitX = 130, pxs = 170;
+  lx.font = '600 11px ' + css('--sans'); lx.fillStyle = css('--mute'); lx.textAlign = 'left'; lx.textBaseline = 'alphabetic';
+  lx.fillText(t(trainer.mode === 'wait' ? 'lane.learn' : 'lane.timed'), 16, 17);
+  for (let s = 0; s < 3; s++) {
+    const y = top + rowH * (s + .5);
+    lx.strokeStyle = css(COL[s]); lx.globalAlpha = .35; lx.lineWidth = 2;
+    lx.beginPath(); lx.moveTo(56, y); lx.lineTo(W - 10, y); lx.stroke(); lx.globalAlpha = 1;
+    lx.fillStyle = css(COL[s]); lx.beginPath(); lx.roundRect(14, y - 14, 30, 28, 4); lx.fill();
+    lx.fillStyle = '#fff'; lx.font = '700 14px ' + css('--mono'); lx.textAlign = 'center'; lx.textBaseline = 'middle';
+    lx.fillText(tuning ? tuning.strings[s].pluck : '', 29, y + 1);
+  }
+  lx.strokeStyle = css('--shu'); lx.lineWidth = 3.5; lx.lineCap = 'round';
+  lx.beginPath(); lx.moveTo(hitX, top - 4); lx.lineTo(hitX + 2, H - 8); lx.stroke();
+  if (!data) return;
+  lx.save(); lx.beginPath(); lx.rect(52, 0, W - 52, H); lx.clip();  // notes don't overlap the string labels
+  const now = trainer.mode === 'time' && trainer.running ? trainer.songTime() : null;
+  data.events.forEach((e, i) => {
+    const x = trainer.mode === 'wait' || now === null ? hitX + (i - trainer.idx) * 74 : hitX + (e.time - now) / trainer.sp * pxs;
+    if (x < -30 || x > W + 30) return;
+    const k = e.keys[0], y = top + rowH * (k.string + .5), mark = trainer.marks[i], cur = i === trainer.idx && trainer.running;
+    const c = css(COL[k.string]);
+    lx.globalAlpha = mark ? .45 : 1;
+    lx.beginPath(); lx.arc(x, y, cur ? 21 : 18, 0, 6.283);
+    lx.fillStyle = mark === 'p' || mark === 'g' ? c : css('--card'); lx.fill();
+    lx.lineWidth = cur ? 3.5 : 2.2; lx.strokeStyle = mark === 'm' ? css('--shu') : c; lx.stroke();
+    lx.fillStyle = mark === 'p' || mark === 'g' ? '#fff' : css('--ink'); lx.font = '700 14px ' + css('--mono');
+    lx.fillText(k.fret || k.pluck, x, y + 1);
+    if (k.shift) { lx.fillStyle = css('--ink'); lx.font = '700 12px ' + css('--mono'); lx.fillText('⇧', x, y - 27); }
+    if (mark === 'm') { lx.strokeStyle = css('--shu'); lx.lineWidth = 2.5; lx.beginPath(); lx.moveTo(x - 9, y - 9); lx.lineTo(x + 9, y + 9); lx.moveTo(x + 9, y - 9); lx.lineTo(x - 9, y + 9); lx.stroke(); }
+    lx.globalAlpha = 1;
+  });
+  const tnow = performance.now();
+  for (const f of fx) {
+    const p = Math.min(1, (tnow - f.t0) / 450), y = top + rowH * (f.string + .5);
+    lx.globalAlpha = 1 - p; lx.lineWidth = 3 * (1 - p) + 1;
+    lx.strokeStyle = f.kind === 'm' ? css('--shu') : css(COL[f.string]);
+    lx.beginPath(); lx.arc(hitX, y, 20 + 26 * p, 0, 6.283); lx.stroke();
+    if (f.kind === 'p') { lx.beginPath(); lx.arc(hitX, y, 12 + 40 * p, 0, 6.283); lx.globalAlpha = (1 - p) * .5; lx.stroke(); }
+  }
+  lx.globalAlpha = 1;
+  lx.restore();
+}
+
+/* ================= Free play ================= */
+const hist = [];
+function onFree(k) {
+  $('fNote').innerHTML = `${esc(keyText(k))}<small>${nn(k.midi)}</small>`;
+  if (motionOn()) retrigger($('fNote'), 'pop');
+  hist.push(k); if (hist.length > 40) hist.shift();
+  $('fHist').innerHTML = hist.map(h => chip(h, -1, false, nn(h.midi))).join('');
+}
+$('fClear').addEventListener('click', () => { hist.length = 0; $('fHist').innerHTML = ''; });
+
+/* ================= Recordings ================= */
+let recBusy = false;
+const renderSlotCount = () => { if (slotCount !== null) $('sCount').textContent = t('sound.count', {n: slotCount, total: slotTotal}); };
+async function renderSlots() {
+  const info = await api.sample_slots();
+  // Slot captions use data-i18n, so applyI18n() translates them in place.
+  const html = shift => info.slots.filter(s => s.id.startsWith('shift_') === shift).map(s =>
+    `<div class="slot" style="--c:var(${COL[s.string]})"><div class="t"><b>${esc(s.label)}</b><small>${esc(s.note)}</small></div>` +
+    `<div class="st ${s.has ? 'ok' : ''}" id="st-${s.id}" data-i18n="${s.has ? 'slot.has' : 'slot.none'}"></div>` +
+    `<div class="bar-row"><button class="btn sm" data-play="${s.midi}" data-i18n-aria="slot.play">▶</button><button class="btn sm red" data-rec="${s.id}" data-i18n="slot.rec"></button>` +
+    (s.has ? `<button class="btn sm" data-del="${s.id}" data-i18n-aria="slot.del">✕</button>` : '') + '</div></div>').join('');
+  $('slots0').innerHTML = html(false); $('slots1').innerHTML = html(true);
+  applyI18n($('v-sound'));
+  slotCount = info.slots.filter(s => s.has).length; slotTotal = info.slots.length;
+  renderSlotCount();
+}
+$('v-sound').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.play) { if (!audio.buffers.length) toast(t('toast.noSamples')); playMidi(+b.dataset.play); }
+  if (b.dataset.del) { await api.delete_sample(b.dataset.del); await loadSamples(); renderSlots(); }
+  if (b.dataset.rec && !recBusy) {
+    recBusy = true; const id = b.dataset.rec, st = $('st-' + id);
+    st.className = 'st rec'; st.removeAttribute('data-i18n');  // live countdown: applyI18n must not overwrite it
+    let left = 3; st.textContent = t('slot.countdown', {n: left});
+    const timer = setInterval(() => { left--; st.textContent = left > 0 ? t('slot.countdown', {n: left}) : t('slot.recording'); if (left <= 0) clearInterval(timer); }, 1000);
+    const res = await api.record(id, COUNT_IN);
+    clearInterval(timer); recBusy = false;
+    toast(res.error ? errText(res) : res.noisy ? t('toast.recordNoisy', {heard: res.heard || '?'}) : res.heard ? t('toast.recordedNote', {heard: res.heard}) : t('toast.recorded'));
+    await loadSamples(); renderSlots();
+  }
+});
+$('sFolder').addEventListener('click', () => api.open_samples_folder());
+$('sReload').addEventListener('click', async () => { await loadSamples(); renderSlots(); });
+
+/* ================= Talking to Python ================= */
+const trackLabel = tr => {
+  const name = tr.name || (tr.channel ? t('track.n', {n: tr.number}) : t(songInfo?.audio ? 'track.audio' : 'track.melody'));
+  return (tr.channel ? t('track.ch', {name, n: tr.channel}) : name) + ' — ' + t('track.notes', {n: tr.notes});
+};
+function renderTracks() {
+  if (!songInfo) return;
+  $('track').innerHTML = (songInfo.whole ? `<option value="-1">${esc(t('track.whole'))}</option>` : '') +
+    songInfo.tracks.map((tr, i) => `<option value="${i}">${esc(trackLabel(tr))}</option>`).join('');
+  $('track').value = opts.track;
+  $('simple').value = opts.simple;
+}
+async function refresh() { stopListen(); data = await api.arrange(opts); renderSheet(); trainer.stop(); startAt = -1; trainer.reset(); setStart(-1); showBest(); }
+async function autoShift() { opts.transpose = await api.auto(opts); await refresh(); }
+const audioOpts = () => ({
+  lo: +$('aLo').value, hi: +$('aHi').value, sensitivity: +$('aSens').value,
+  min_note: +$('aMin').value / 1000, blip: +$('aMin').value / 1000 + .02,
+  split: +$('aSplit').value, smooth: +$('aSmooth').value, bpm: +$('aBpm').value || 0, game: $('aGame').checked,
+});
+function showAudioOpts(o) {
+  $('aLo').value = o.lo; $('aHi').value = o.hi; $('aSens').value = o.sensitivity; $('aMin').value = Math.round(o.min_note * 1000);
+  $('aSplit').value = o.split; $('aSmooth').value = o.smooth; $('aBpm').value = o.bpm || '';
+  $('aGame').checked = !!o.game; $('aLo').disabled = $('aHi').disabled = !!o.game;  // game: range comes from the tuning
+  paintAudioOutputs();
+}
+function paintAudioOutputs() {
+  const pct = v => Math.round(v * 100) + '%';
+  $('aSensV').textContent = pct($('aSens').value);
+  $('aMinV').textContent = t('unit.ms', {n: $('aMin').value});
+  $('aSplitV').textContent = pct($('aSplit').value);
+  $('aSmoothV').textContent = '×' + (+$('aSmooth').value).toFixed(2);
+  $('aOrigV').textContent = settings.mix > 0 ? pct(settings.mix) : '—';
+  $('aCompare').setAttribute('aria-pressed', String(settings.mix > 0));
+  if (songInfo?.audio) {
+    $('aState').textContent = t(!songInfo.auto ? 'audio.mine' : songInfo.opts.game ? 'audio.autoGame' : 'audio.auto');
+    $('aReset').disabled = !!songInfo.auto;
+  }
+  $('aBpmV').textContent = songInfo?.audio && songInfo.bpm ? t('audio.bpmAuto', {n: Math.round(songInfo.bpm)}) : '';
+}
+async function fillSong(info, sameFile = false) {
+  if (!info) return;
+  if (info.error) { toast(errText(info)); return; }
+  stopListen(); trainer.stop();
+  if (!sameFile) resetOriginal();
+  songInfo = info; opts.track = info.track; opts.simple = info.simple || 0;
+  $('audioRow').hidden = !info.audio;
+  if (info.audio) { showAudioOpts(info.opts); originalBuffer(); }  // decode the original in the background
+  renderTracks();
+  await autoShift();
+}
+
+/* ================= Language switch: applied instantly ================= */
+function rerender() {
+  applyI18n();
+  paintStartBtn(); paintListen(); renderSndStatus(); renderTracks(); renderSlotCount(); paintAudioOutputs();
+  if (data) {
+    renderSheet(); paintStart();
+    if (listen && listen.i >= 0) markChip(listen.i);
+    if (trainer.running) { if (trainer.mode === 'wait' || performance.now() >= trainer.t0) trainer.showTarget(); }
+    else if (!$('result').classList.contains('on')) showFirst();
+  }
+  if (judgeKey) $('judge').textContent = t(judgeKey);
+  if ($('result').classList.contains('on')) renderResult();
+  drawLane();
+}
+function setLanguage(l, save = true) {
+  if (!LANGS.includes(l)) return;
+  lang = l; settings.lang = l; saveSettings();
+  rerender();
+  if (save && api) api.set_language(l);
+}
+$('lRu').addEventListener('click', () => setLanguage('ru'));
+$('lEn').addEventListener('click', () => setLanguage('en'));
+
+/* ================= Buttons ================= */
+document.querySelectorAll('.tab').forEach(el => el.addEventListener('click', () => {
+  tab = el.dataset.tab;
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', String(x === el)));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
+  if (tab === 'sound') renderSlots();
+  if (tab === 'train') drawLane();
+}));
+$('open').addEventListener('click', async () => fillSong(await api.open_dialog(lang)));
+function afterTuning() {
+  if (songInfo?.audio && songInfo.auto) reanalyze({reset: true});
+  else if (songInfo?.audio && songInfo.opts.game) reanalyze({});
+  else autoShift();
+}
+const reanalyze = async extra => {
+  toast(t('audio.working'));
+  const before = JSON.stringify(songInfo?.opts);
+  const info = await api.reanalyze(extra || audioOpts());
+  await fillSong(info, true);
+  // a nudge at the end of every knob changes nothing: say so instead of silently redoing the same
+  if (extra?.nudge && info && !info.error && JSON.stringify(info.opts) === before) toast(t('audio.tooMuch'));
+};
+$('aMore').addEventListener('click', () => reanalyze({nudge: 1}));
+$('aLess').addEventListener('click', () => reanalyze({nudge: -1}));
+$('aCompare').addEventListener('click', () => {
+  settings.mix = settings.mix > 0 ? 0 : (settings.mixOn || .6);
+  saveSettings(); $('aOrig').value = settings.mix; paintAudioOutputs();
+  if (orig.gain) orig.gain.gain.value = settings.mix;          // already playing with the original: just change its volume
+  else if (settings.mix > 0) { stopListen(); startListen(); }  // otherwise (re)start Listen so the original joins in
+});
+$('aRe').addEventListener('click', () => reanalyze());
+$('aReset').addEventListener('click', () => reanalyze({reset: true}));
+$('aBpm').addEventListener('keydown', e => { if (e.key === 'Enter') reanalyze(); });
+$('aGame').addEventListener('change', () => reanalyze());
+['aSens', 'aMin', 'aSplit', 'aSmooth'].forEach(id => $(id).addEventListener('input', paintAudioOutputs));
+$('aOrig').addEventListener('input', e => {
+  settings.mix = +e.target.value; if (settings.mix > 0) settings.mixOn = settings.mix; saveSettings(); paintAudioOutputs();
+  if (orig.gain) orig.gain.gain.value = settings.mix;  // live while listening
+});
+/* ================= My songs, Save as MIDI, drag & drop ================= */
+let mineList = [];
+function renderMine() {
+  const m = $('mineMenu');
+  const rows = mineList.map((r, i) => `<div class="row"><button class="mi${r.open ? ' cur' : ''}${r.exists ? '' : ' gone'}" role="menuitem" data-i="${i}" title="${esc(r.path)}">
+      <b>${esc(r.name)}</b><span class="tag ${r.kind}">${t('mine.' + r.kind)}</span></button>
+      <button class="x" data-x="${i}" title="${t('mine.forget')}" aria-label="${t('mine.forget')}">×</button></div>`).join('');
+  m.innerHTML = (rows || `<div class="note">${t('mine.empty')}</div>`)
+    + `<hr><button class="mi" role="menuitem" data-demo="1"><b>${t('mine.demo')}</b></button><div class="note">${t('mine.drop')}</div>`;
+}
+function closeMine() { $('mineMenu').hidden = true; $('mine').setAttribute('aria-expanded', 'false'); }
+$('mine').addEventListener('click', async e => {
+  e.stopPropagation();
+  if (!$('mineMenu').hidden) { closeMine(); return; }
+  mineList = await api.recent(); renderMine();
+  $('mineMenu').hidden = false; $('mine').setAttribute('aria-expanded', 'true');
+  $('mineMenu').querySelector('.mi')?.focus();
+});
+$('mineMenu').addEventListener('click', async e => {
+  e.stopPropagation();
+  const x = e.target.closest('[data-x]'), item = e.target.closest('.mi');
+  if (x) { mineList = await api.forget_recent(mineList[+x.dataset.x].path); renderMine(); return; }
+  if (!item) return;
+  closeMine();
+  if (item.dataset.demo) { fillSong(await api.demo()); return; }
+  const r = mineList[+item.dataset.i];
+  if (!r.exists) { await api.forget_recent(r.path); toast(t('mine.missing')); return; }
+  openPath(r.path, r.name);
+});
+async function openPath(path, name) {
+  toast(t('mine.opening', {name}));
+  const info = await api.load(path);
+  if (info?.error === 'file_missing') { await api.forget_recent(path); toast(t('mine.missing')); return; }
+  await fillSong(info);
+  if (info && !info.error) $('toast').classList.remove('show');
+}
+document.addEventListener('click', e => { if (!$('mineMenu').hidden && !e.target.closest('.mine')) closeMine(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mineMenu').hidden) { closeMine(); $('mine').focus(); } }, true);
+
+async function saveMidi() {
+  const res = await api.save_midi(lang);
+  if (!res) return;  // cancelled
+  toast(res.error ? errText(res) : t('toast.midiSaved', {file: res.file}));
+}
+$('aSave').addEventListener('click', saveMidi);
+
+// Drag a file in: the page only shows the hint; Python gets the real path and opens the song.
+let dragDepth = 0;
+const dropHint = key => { const z = $('dropzone'); z.textContent = key ? t(key) : ''; z.hidden = !key; };
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+document.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; dropHint('drop.here'); });
+document.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+document.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; dropHint(null); } });
+document.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; dropHint(null); });
+window.songDropping = () => dropHint('drop.busy');
+window.songDropped = async res => { dropHint(null); await fillSong(res); };
+$('track').addEventListener('change', e => { opts.track = +e.target.value; autoShift(); });
+$('simple').addEventListener('change', e => { opts.simple = +e.target.value; autoShift(); });
+$('auto').addEventListener('click', () => autoShift());
+const setTr = v => { opts.transpose = Math.max(-48, Math.min(48, v | 0)); refresh(); };
+$('trUp').addEventListener('click', () => setTr(opts.transpose + 1));
+$('trDown').addEventListener('click', () => setTr(opts.transpose - 1));
+$('tr').addEventListener('change', e => setTr(parseInt(e.target.value, 10) || 0));
+const seg = (a, b, key, val) => { $(a).setAttribute('aria-pressed', 'true'); $(b).setAttribute('aria-pressed', 'false'); opts[key] = val; autoShift(); };
+$('mMel').addEventListener('click', () => seg('mMel', 'mCh', 'chords', false));
+$('mCh').addEventListener('click', () => seg('mCh', 'mMel', 'chords', true));
+$('shOn').addEventListener('click', () => seg('shOn', 'shOff', 'shift', true));
+$('shOff').addEventListener('click', () => seg('shOff', 'shOn', 'shift', false));
+$('mWait').addEventListener('click', () => { trainer.stop(); trainer.mode = 'wait'; $('mWait').setAttribute('aria-pressed', 'true'); $('mTime').setAttribute('aria-pressed', 'false'); trainer.reset(); drawLane(); showBest(); });
+$('mTime').addEventListener('click', () => { trainer.stop(); trainer.mode = 'time'; $('mTime').setAttribute('aria-pressed', 'true'); $('mWait').setAttribute('aria-pressed', 'false'); trainer.reset(); drawLane(); showBest(); });
+$('tStart').addEventListener('click', () => trainer.running ? trainer.stop() : trainer.start());
+$('rAgain').addEventListener('click', () => trainer.start());
+$('rClose').addEventListener('click', () => $('result').classList.remove('on'));
+$('listen').addEventListener('click', toggleListen);
+$('bars').addEventListener('click', e => {
+  const b = e.target.closest('.ch'); if (!b) return;
+  const i = +b.dataset.i;
+  data.events[i].keys.forEach(k => playMidi(k.midi, k.string)); markChip(i);
+  setStart(i === startAt ? -1 : i);  // clicking the same note again clears the start point
+});
+$('fromReset').addEventListener('click', () => setStart(-1));
+
+// Right-click a note: remove it, or every note of that height; bring them back.
+function closeNoteMenu() { $('noteMenu').hidden = true; }
+$('bars').addEventListener('contextmenu', e => {
+  const b = e.target.closest('.ch'); if (!b) return;
+  e.preventDefault();
+  const i = +b.dataset.i, ev = data.events[i], j = Math.max(0, [...b.parentElement.querySelectorAll('.ch')].indexOf(b));
+  const k = ev.keys.length > 1 ? ev.keys[j] : ev.keys[0], n = songInfo?.edits || 0;
+  const m = $('noteMenu');
+  m.innerHTML = `<button class="mi danger" role="menuitem" data-op="cut"><b>${t(ev.keys.length > 1 ? 'cut.chord' : 'cut.one')}</b></button>
+    <button class="mi danger" role="menuitem" data-op="pitch"><b>${esc(t('cut.pitch', {key: keyText(k)}))}</b></button>` +
+    (n ? `<hr><button class="mi" role="menuitem" data-op="undo"><b>${t('cut.undo')}</b><kbd>Ctrl+Z</kbd></button>
+    <button class="mi" role="menuitem" data-op="reset"><b>${t('cut.reset', {n})}</b></button>` : '');
+  m.dataset.i = i; m.dataset.j = ev.keys.length > 1 ? j : 0;
+  m.hidden = false;
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px';
+  m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px';
+  m.querySelector('.mi').focus();
+});
+$('noteMenu').addEventListener('click', e => {
+  const b = e.target.closest('[data-op]'); if (!b) return;
+  const m = $('noteMenu'), i = +m.dataset.i, j = +m.dataset.j; closeNoteMenu();
+  editNotes({cut: {cut: i}, pitch: {cut_pitch: [i, j]}, undo: {undo: true}, reset: {reset: true}}[b.dataset.op]);
+});
+document.addEventListener('click', e => { if (!e.target.closest('#noteMenu')) closeNoteMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('noteMenu').hidden) closeNoteMenu(); }, true);
+addEventListener('blur', closeNoteMenu);
+async function editNotes(op) {
+  const res = await api.edit(op);
+  if (res.error) { toast(errText(res)); return; }
+  songInfo.edits = res.edits;
+  await refresh();  // the same shift: the sheet stays where it was
+  toast(t(op.undo ? 'toast.uncut' : op.reset ? 'toast.uncutAll' : 'toast.cut'));
+}
+$('copy').addEventListener('click', () => {
+  const ta = document.createElement('textarea'); ta.value = sheetText(); document.body.appendChild(ta); ta.select();
+  const ok = document.execCommand('copy'); ta.remove(); toast(t(ok ? 'toast.copied' : 'toast.copyFail'));
+});
+const SWITCHES = [['oTop', 'top'], ['oCompact', 'compact'], ['oStrict', 'strict'], ['oFx', 'fx'], ['oSnow', 'snow'], ['oUpd', 'updates']];
+function applySettings() {
+  for (const [id, k] of SWITCHES) $(id).setAttribute('aria-checked', String(!!settings[k]));
+  document.body.classList.toggle('nofx', !settings.fx);
+  $('oVol').value = settings.vol; if (audio.master) audio.master.gain.value = settings.vol;
+  $('aOrig').value = settings.mix;
+  $('sheetBox').classList.toggle('compact', settings.compact);
+  snow.toggle(settings.snow && motionOn());
+}
+for (const [id, k] of SWITCHES) $(id).addEventListener('click', () => { settings[k] = !settings[k]; saveSettings(); applySettings(); if (k === 'top') api.set_on_top(settings.top); });
+$('oVol').addEventListener('input', e => { settings.vol = +e.target.value; saveSettings(); applySettings(); });
+$('tSave').addEventListener('click', async () => {
+  const rows = tuning.strings.map((st, s) => st.frets.map((_, f) => document.querySelector(`#tune input[data-s="${s}"][data-f="${f}"]`).value));
+  const res = await api.set_tuning(rows); if (res.error) { toast(errText(res)); return; }
+  tuning = res; renderNeck(); toast(t('toast.tuningSaved')); await loadSamples();
+  afterTuning();
+});
+$('tReset').addEventListener('click', async () => {
+  tuning = await api.reset_tuning(); renderNeck(); await loadSamples();
+  afterTuning();
+});
+/* ================= Tuner: listens to the game and finds the notes ================= */
+const tunerUI = {timer: 0, auto: false, saved: false};
+const tuneCells = () => [...document.querySelectorAll('#tune input')];
+async function tunerOpen(auto) {
+  const res = await api.tuner_start(auto); if (res.error) { toast(errText(res)); return; }
+  Object.assign(tunerUI, {auto, saved: false});
+  $('tunerBox').hidden = false;
+  $('tnBack').hidden = $('tnSkip').hidden = !auto;
+  clearInterval(tunerUI.timer);
+  tunerUI.timer = setInterval(tunerPoll, 150);
+  tunerPoll();
+}
+async function tunerClose() {
+  clearInterval(tunerUI.timer); tunerUI.timer = 0;
+  await api.tuner_stop();
+  $('tunerBox').hidden = true;
+  tuneCells().forEach(el => el.classList.remove('cur', 'got'));
+}
+async function tunerPoll() {
+  const st = await api.tuner_state(), r = st.reading;
+  $('tnNote').textContent = r ? r.note : '—';
+  $('tnNeedle').style.left = r ? `${50 + Math.max(-50, Math.min(50, r.cents))}%` : '50%';
+  $('tnSub').textContent = r ? t('tuner.cents', {c: (r.cents > 0 ? '+' : '') + r.cents, f: r.freq}) : t('tuner.listening');
+  if (!st.auto) { $('tnAsk').textContent = t('tuner.liveHint'); return; }
+  const a = st.auto, cells = tuneCells();
+  // Order of cells = tuning.strings × frets, the same order Python asks for.
+  const labels = tuning.strings.flatMap(s => s.frets.map(f => (f ? f + '+' : '') + s.pluck));
+  cells.forEach((el, i) => {
+    if (a.found[i]) el.value = a.found[i];
+    el.classList.toggle('got', !!a.found[i]);
+    el.classList.toggle('cur', i === a.index && !a.done);
+  });
+  if (!a.done) {
+    const key = labels[a.index].split('+').map(k => kc(k)).join('+');
+    $('tnAsk').innerHTML = t('tuner.ask', {key, i: a.index + 1, n: a.total});
+  } else if (!tunerUI.saved) {
+    tunerUI.saved = true;
+    $('tnAsk').textContent = t('tuner.done');
+    clearInterval(tunerUI.timer);
+    await api.tuner_stop();
+    $('tSave').click();  // saves exactly what's in the cells now
+  }
+}
+$('tAuto').addEventListener('click', () => tunerOpen(true));
+$('tLive').addEventListener('click', () => tunerOpen(false));
+$('tnStop').addEventListener('click', tunerClose);
+$('tnSkip').addEventListener('click', () => api.tuner_skip(1).then(tunerPoll));
+$('tnBack').addEventListener('click', () => api.tuner_skip(-1).then(tunerPoll));
+$('kSave').addEventListener('click', async () => {
+  const rows = tuning.strings.map((st, s) => st.frets.map((_, k) => document.querySelector(`#keysEd input[data-s="${s}"][data-k="${k}"]`).value.trim().toUpperCase()));
+  const res = await api.set_keys(rows); if (res.error) { toast(errText(res)); return; }
+  tuning = res; held.clear(); renderNeck(); toast(t('toast.keysSaved')); await loadSamples();
+  afterTuning();
+});
+$('kReset').addEventListener('click', async () => {
+  tuning = await api.reset_keys(); held.clear(); renderNeck(); await loadSamples();
+  afterTuning();
+});
+let maximized = false;
+$('wMin').addEventListener('click', () => api.minimize());
+$('wMax').addEventListener('click', () => { api.toggle_maximize(maximized); maximized = !maximized; });
+$('wClose').addEventListener('click', () => api.close());
+
+/* ================= Updates from GitHub releases ================= */
+const upd = {info: null, timer: 0};
+async function checkUpdates(manual) {
+  const info = await api.update_check();
+  upd.info = info;
+  if (info.offline) { if (manual) toast(t('upd.offline')); return; }
+  if (!info.available) { if (manual) toast(t('upd.none', {v: info.current})); return; }
+  $('updTitle').textContent = t('upd.title', {v: info.latest});
+  $('updSub').textContent = info.auto ? t('upd.sub', {cur: info.current}) : info.git ? t('upd.gitSub') : t('upd.manualSub');
+  $('updGo').textContent = t(info.auto ? 'upd.go' : info.git ? 'upd.git' : 'upd.download');
+  $('updGo').disabled = false;
+  $('updBar').hidden = false;
+}
+$('updLater').addEventListener('click', () => { $('updBar').hidden = true; clearInterval(upd.timer); });
+$('updNotes').addEventListener('click', () => api.update_open());
+$('updGo').addEventListener('click', async () => {
+  const info = upd.info; if (!info) return;
+  if (!info.auto && !info.git) { api.update_open(); return; }
+  if (!info.auto) {
+    const res = await api.update_git();
+    toast(res.error ? errText(res) : t('upd.gitDone')); return;
+  }
+  if ($('updGo').dataset.ready) { await api.update_apply(); return; }
+  const res = await api.update_download(); if (res.error) { toast(errText(res)); return; }
+  $('updGo').disabled = true;
+  clearInterval(upd.timer);
+  upd.timer = setInterval(async () => {
+    const st = await api.update_state();
+    if (st.error) { clearInterval(upd.timer); $('updGo').disabled = false; toast(st.error); return; }
+    const p = st.progress && st.progress.total ? Math.round(100 * st.progress.done / st.progress.total) : 0;
+    $('updSub').textContent = t('upd.loading', {p});
+    if (st.ready) {
+      clearInterval(upd.timer);
+      $('updSub').textContent = t('upd.ready');
+      $('updGo').textContent = t('upd.restart'); $('updGo').dataset.ready = '1'; $('updGo').disabled = false;
+    }
+  }, 300);
+});
+$('updNow').addEventListener('click', e => { e.preventDefault(); checkUpdates(true); });
+
+window.addEventListener('pywebviewready', async () => {
+  api = window.pywebview.api;
+  const ver = await api.app_version();
+  $('verFoot').textContent = 'v' + ver;
+  $('updVer').textContent = t('set.ver', {v: ver});
+  if (settings.updates) setTimeout(() => checkUpdates(false), 2500);  // quietly, after the window is up
+  const saved = await api.language();
+  setLanguage(LANGS.includes(saved) ? saved : sysLang(), false);
+  applySettings();
+  tuning = await api.tuning(); renderNeck();
+  await loadSamples();
+  if (settings.top) api.set_on_top(true);
+  // Start where you left off: the last song, if its file is still there.
+  const last = (await api.recent())[0];
+  const info = last?.exists ? await api.load(last.path) : null;
+  await fillSong(info && !info.error ? info : await api.demo());
+});
+applySettings();
+rerender();
+}
+</script>
+</body>
+</html>

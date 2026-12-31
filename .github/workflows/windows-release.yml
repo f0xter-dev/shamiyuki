@@ -1,0 +1,78 @@
+# Сборка Windows-версии на серверах GitHub.
+#
+# Срабатывает сама, когда ты публикуешь релиз (./release.sh или кнопкой на сайте):
+# GitHub берёт компьютер с Windows, ставит Python, компилирует программу через Nuitka
+# (как build_windows.bat) и прикладывает ShamiYuki-windows.zip к этому же релизу.
+# Свой Windows для этого не нужен. Ход сборки видно во вкладке Actions.
+#
+# Можно запустить и руками: Actions → Windows release → Run workflow → указать тег (v1.0.0).
+name: Windows release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Тег релиза, к которому приложить архив (например v1.0.0)"
+        required: true
+
+permissions:
+  contents: write # чтобы прикладывать файлы к релизу
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-windows.txt nuitka==4.4.4 ordered-set zstandard
+
+      - name: Compile with Nuitka
+        shell: pwsh
+        run: |
+          $ver = python -c "import shamiyuki; print(shamiyuki.__version__)"
+          if ("v$ver" -ne $env:TAG) {
+            Write-Error "Версия в shamiyuki/__init__.py ($ver) не совпадает с тегом релиза ($env:TAG)"
+            exit 1
+          }
+          $nargs = @(
+            "--standalone", "--assume-yes-for-downloads", "--windows-console-mode=disable",
+            "--output-dir=build-win", "--output-filename=ShamiYuki.exe",
+            "--product-name=ShamiYuki", "--file-description=ShamiYuki", "--company-name=ShamiYuki",
+            "--file-version=$ver", "--product-version=$ver",
+            "--include-data-dir=shamiyuki/ui=shamiyuki/ui",
+            "--include-package=webview", "--include-package-data=webview",
+            "--include-package=clr_loader", "--include-package-data=clr_loader",
+            "--include-package=pythonnet", "--include-package-data=pythonnet",
+            "--include-module=pyaudiowpatch",
+            "--nofollow-import-to=PyQt5,PyQt6,PySide2,PySide6,qtpy,gi,cefpython3"
+          )
+          if (Test-Path assets/icon.ico) { $nargs += "--windows-icon-from-ico=assets/icon.ico" }
+          # Звуков из игры в репозитории нет (.wav в .gitignore) — папку кладём, только если она есть.
+          if (Test-Path shamiyuki/default_samples) { $nargs += "--include-data-dir=shamiyuki/default_samples=shamiyuki/default_samples" }
+          python -m nuitka main.py @args
+
+      - name: Pack zip
+        shell: pwsh
+        run: |
+          Rename-Item build-win/main.dist ShamiYuki
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path build-win/ShamiYuki -DestinationPath dist/ShamiYuki-windows.zip
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload $env:TAG dist/ShamiYuki-windows.zip --clobber

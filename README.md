@@ -1,5 +1,7 @@
 # ShamiYuki
 
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/9016618f-176a-462d-bf82-1b66e4102a7b" />
+
 [Русский](README.ru.md)
 
 A shamisen trainer for the Roblox game Akayuki (Windows and Linux). Load a MIDI or MP3 file and the app lays the melody out on the game's keys.

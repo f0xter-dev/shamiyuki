@@ -599,4 +599,17 @@ def run():
     api._window = window
     window.events.loaded += api._bind_drop
     # Linux — Qt WebEngine; Windows — встроенный в систему Edge WebView2 (лёгкий, без Qt).
-    webview.start(gui="qt" if sys.platform.startswith("linux") else None)
+    icon = ui_path().parent / "icon.png"
+    if sys.platform.startswith("linux"):
+        # На Wayland панель задач ищет значок по «имени приложения» — пусть оно совпадает
+        # с файлом ярлыка shamiyuki.desktop, иначе вместо штампа будет значок Python.
+        try:
+            from PyQt6.QtGui import QGuiApplication
+
+            QGuiApplication.setDesktopFileName("shamiyuki")
+        except ImportError:
+            pass
+    webview.start(
+        gui="qt" if sys.platform.startswith("linux") else None,
+        icon=str(icon) if icon.exists() else None,
+    )

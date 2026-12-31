@@ -31,6 +31,7 @@ echo [3/4] Compiling (first time takes 10-20 minutes; Nuitka may download a C co
 if exist build-win rmdir /s /q build-win
 .venv-win\Scripts\python -m nuitka main.py ^
   --standalone ^
+  --windows-icon-from-ico=assets/icon.ico ^
   --assume-yes-for-downloads ^
   --windows-console-mode=disable ^
   --output-dir=build-win ^

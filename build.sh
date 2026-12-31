@@ -22,6 +22,11 @@ cp -r dist/shamiyuki "$DEST.new"
 mv "$DEST.new" "$DEST"
 rm -rf "$DEST.old"
 
+SRC_ICON="assets/icon.png"
+# Значок: кладём в тему значков пользователя — тогда ярлык может звать его просто по имени «shamiyuki».
+mkdir -p ~/.local/share/icons/hicolor/512x512/apps
+cp "$SRC_ICON" ~/.local/share/icons/hicolor/512x512/apps/shamiyuki.png
+
 mkdir -p ~/.local/bin ~/.local/share/applications
 ln -sf "$DEST/shamiyuki" ~/.local/bin/shamiyuki
 cat > ~/.local/share/applications/shamiyuki.desktop <<DESKTOP
@@ -29,8 +34,11 @@ cat > ~/.local/share/applications/shamiyuki.desktop <<DESKTOP
 Name=ShamiYuki
 Comment=Тренажёр сямисэна для Akayuki
 Exec=$DEST/shamiyuki
+Icon=shamiyuki
+StartupWMClass=shamiyuki
 Terminal=false
 Type=Application
 Categories=Audio;Utility;
 DESKTOP
+command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true
 echo "Готово: $DEST"

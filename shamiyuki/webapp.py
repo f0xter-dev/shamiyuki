@@ -519,7 +519,12 @@ class Api:
             self._window.maximize()
 
     def set_on_top(self, value):
-        self._window.on_top = bool(value)
+        if WINDOWS:
+            # В pywebview на Windows on_top меняется не из того потока и роняет программу.
+            # Делаем сами через WinAPI: SetWindowPos можно звать из любого потока.
+            _win_topmost(self._window.title, bool(value))
+        else:
+            self._window.on_top = bool(value)
 
     # ---------- тюнер ----------
     def tuner_start(self, auto=False):
@@ -578,6 +583,37 @@ class Api:
         self._window.destroy()
 
 
+WINDOWS = sys.platform == "win32"
+
+
+def _win_topmost(title, value):
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.windll.user32
+    user32.FindWindowW.restype = wintypes.HWND
+    user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+    user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND] + [ctypes.c_int] * 4 + [ctypes.c_uint]
+    hwnd = user32.FindWindowW(None, title)
+    if not hwnd:
+        return False
+    after = wintypes.HWND(-1 if value else -2)  # HWND_TOPMOST / HWND_NOTOPMOST
+    SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE = 0x1, 0x2, 0x10
+    return bool(user32.SetWindowPos(hwnd, after, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE))
+
+
+def _hide_own_titlebar(window):
+    # На Windows окно с обычной системной рамкой: она даёт прилипание к краям (Win+стрелки,
+    # перетаскивание к краю) и изменение размера. Свою полоску с кнопками тогда прячем.
+    # Сетка .app рассчитана на 6 рядов, первый (32px) — под эту полоску. Убираем и полоску,
+    # и её ряд, иначе всё съедет на ряд вверх.
+    window.evaluate_js(
+        "(() => { const t = document.querySelector('.tbar'), a = document.querySelector('.app');"
+        " if (!t || !a) return; t.remove();"
+        " a.style.gridTemplateRows = 'auto auto minmax(0,1fr) auto 26px'; })()"
+    )
+
+
 def run():
     # Звук в окне без ожидания клика: иначе Chromium глушит WebAudio до первого «жеста».
     flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
@@ -592,12 +628,16 @@ def run():
         width=1220,
         height=820,
         min_size=(860, 620),
-        frameless=True,
+        # Linux: своя рамка в стиле приложения. Windows: системная — у безрамочного окна
+        # WinForms нет ни прилипания к краям, ни изменения размера мышкой.
+        frameless=not WINDOWS,
         easy_drag=False,
         background_color="#f3eee3",
     )
     api._window = window
     window.events.loaded += api._bind_drop
+    if WINDOWS:
+        window.events.loaded += lambda: _hide_own_titlebar(window)
     # Linux — Qt WebEngine; Windows — встроенный в систему Edge WebView2 (лёгкий, без Qt).
     icon = ui_path().parent / "icon.png"
     if sys.platform.startswith("linux"):
@@ -611,5 +651,5 @@ def run():
             pass
     webview.start(
         gui="qt" if sys.platform.startswith("linux") else None,
-        icon=str(icon) if icon.exists() else None,
+        icon=str(icon) if icon.exists() and not WINDOWS else None,
     )

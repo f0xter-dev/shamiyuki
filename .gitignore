@@ -27,3 +27,4 @@ _backup_before_rename.tar.gz
 
 # Встроенные звуки (записаны в тихой точке карты) — их храним
 !shamiyuki/default_samples/*.wav
+nuitka-crash-report.xml

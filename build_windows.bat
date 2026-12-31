@@ -33,14 +33,15 @@ if exist build-win rmdir /s /q build-win
   --standalone ^
   --windows-icon-from-ico=assets/icon.ico ^
   --assume-yes-for-downloads ^
-  --windows-console-mode=disable ^
+  --windows-console-mode=force ^
   --output-dir=build-win ^
   --output-filename=ShamiYuki.exe ^
   --product-name="ShamiYuki" --file-description="ShamiYuki" ^
   --company-name="ShamiYuki" --file-version=%VER% --product-version=%VER% ^
   --include-data-dir=shamiyuki/ui=shamiyuki/ui ^
   --include-data-dir=shamiyuki/default_samples=shamiyuki/default_samples ^
-  --include-package=webview ^
+  --include-module=webview.platforms.winforms ^
+  --include-module=webview.platforms.edgechromium ^
   --include-package-data=webview ^
   --include-package=clr_loader --include-package-data=clr_loader ^
   --include-package=pythonnet --include-package-data=pythonnet ^

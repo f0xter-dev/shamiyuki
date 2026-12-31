@@ -5,9 +5,13 @@ cd "$(dirname "$0")"
 
 [ -d .venv ] || python3 -m venv .venv
 .venv/bin/pip install -q -r requirements.txt pyinstaller
+
+# Звуков из игры в репозитории нет — кладём папку, только если она есть.
+EXTRA=""
+if [ -d shamiyuki/default_samples ]; then EXTRA="--add-data shamiyuki/default_samples:shamiyuki/default_samples"; fi
 .venv/bin/pyinstaller --onedir --windowed --name shamiyuki --noconfirm --clean \
   --add-data "shamiyuki/ui:shamiyuki/ui" \
-  --add-data "shamiyuki/default_samples:shamiyuki/default_samples" main.py
+  $EXTRA main.py
 
 # Архив для релиза на GitHub: его скачивает автообновление у пользователей Linux.
 VER=$(.venv/bin/python -c "import shamiyuki; print(shamiyuki.__version__)")

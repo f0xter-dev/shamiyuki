@@ -5,7 +5,9 @@
 [Русский](README.ru.md)
 
 A shamisen trainer for the Roblox game Akayuki (Windows and Linux). Load a MIDI or MP3 file and the app lays the melody out on the game's keys.
-You can play it right inside the app, with the same keys and with sound recorded from the game itself.
+You can play it right inside the app, with the same keys and with sound recorded from the game itself. A quick tutorial:
+
+https://github.com/user-attachments/assets/66e889a2-4eb0-498c-9ca0-4d44e38c0adc
 
 ## Install on Windows 10 / 11
 
